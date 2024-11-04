@@ -79,7 +79,7 @@ Route::middleware(['setData'])->group(function () {
     // Route::get('/', function () {
     //     return view('welcome');
     // });
-    Route::get('/', [App\Http\Controllers\Auth\LoginController::class, 'login'])->name('login');
+    Route::get('/', [App\Http\Controllers\Auth\LoginController::class, 'showLoginForm'])->name('index');
     Auth::routes();
 
     Route::get('/business/register', [BusinessController::class, 'getRegister'])->name('business.getRegister');

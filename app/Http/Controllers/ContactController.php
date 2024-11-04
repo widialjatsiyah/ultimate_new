@@ -149,7 +149,7 @@ class ContactController extends Controller
                 'action',
                 function ($row) {
                     $html = '<div class="btn-group">
-                    <button type="button" class="btn btn-info dropdown-toggle btn-xs" 
+                    <button type="button" class="btn btn-outline-dark dropdown-toggle btn-xs" 
                         data-toggle="dropdown" aria-expanded="false">'.
                         __('messages.actions').
                         '<span class="caret"></span><span class="sr-only">Toggle Dropdown
@@ -375,7 +375,7 @@ class ContactController extends Controller
                 'action',
                 function ($row) {
                     $html = '<div class="btn-group">
-                    <button type="button" class="btn btn-info dropdown-toggle btn-xs" 
+                    <button type="button" class="btn btn-outline-dark dropdown-toggle btn-xs" 
                         data-toggle="dropdown" aria-expanded="false">'.
                         __('messages.actions').
                         '<span class="caret"></span><span class="sr-only">Toggle Dropdown

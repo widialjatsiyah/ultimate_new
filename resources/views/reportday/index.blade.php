@@ -33,7 +33,7 @@
                             <th>Modal</th>
                             <th>Stok</th>
                             <th>Cash</th>
-                            <th>Untung</th>
+                            <th>Profit</th>
                             <th>Created At</th>
                             <th>@lang( 'messages.action' )</th>
                         </tr>
@@ -118,8 +118,8 @@
                                         <th>Cabang</th>
                                         <th>Pendapatan</th>
                                         <th>Setor</th>
-                                        <th>Untung Kotor</th>
-                                        <th>Untung Bersih</th>
+                                        <th>Laba Kotor</th>
+                                        <th>Laba Bersih</th>
                                         <th>Ongkos Mekanik</th>
                                         <th>Ongkos Bubut</th>
                                         <th>#</th>

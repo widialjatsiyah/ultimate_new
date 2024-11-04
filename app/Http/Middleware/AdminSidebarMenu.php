@@ -29,7 +29,7 @@ class AdminSidebarMenu
 
             $is_admin = auth()->user()->hasRole('Admin#'.session('business.id')) ? true : false;
             //Home
-            $menu->url(action([\App\Http\Controllers\HomeController::class, 'index']), __('home.home'), ['icon' => 'fa fas fa-tachometer-alt', 'active' => request()->segment(1) == 'home'])->order(5);
+            $menu->url(action([\App\Http\Controllers\HomeController::class, 'index']), __('home.home'), ['icon' => 'ion ion-ios-speedometer-outline', 'active' => request()->segment(1) == 'home'])->order(5);
             // $menu->url(action([\App\Http\Controllers\ReportdayController::class, 'index']), __('Report Day'), ['icon' => 'fa fas fa-clipboard', 'active' => request()->segment(1) == 'report_day'])->order(5);
 
             //User management dropdown
@@ -41,7 +41,7 @@ class AdminSidebarMenu
                             $sub->url(
                                 action([\App\Http\Controllers\ManageUserController::class, 'index']),
                                 __('user.users'),
-                                ['icon' => 'fa fas fa-user', 'active' => request()->segment(1) == 'users']
+                                ['icon' => 'ion ion-ios-people-outline', 'active' => request()->segment(1) == 'users']
                             );
                         }
                         if (auth()->user()->can('roles.view')) {
@@ -59,8 +59,8 @@ class AdminSidebarMenu
                             );
                         }
                     },
-                    ['icon' => 'fa fas fa-users']
-                )->order(10);
+                    ['icon' => 'ion ion-ios-locked-outline']
+                )->order(56);
             }
 
             //Contacts dropdown
@@ -79,12 +79,12 @@ class AdminSidebarMenu
                             $sub->url(
                                 action([\App\Http\Controllers\ContactController::class, 'index'], ['type' => 'customer']),
                                 __('report.customer'),
-                                ['icon' => 'fa fas fa-star', 'active' => request()->input('type') == 'customer']
+                                ['icon' => 'fa fas ', 'active' => request()->input('type') == 'customer']
                             );
                             $sub->url(
                                 action([\App\Http\Controllers\CustomerGroupController::class, 'index']),
                                 __('lang_v1.customer_groups'),
-                                ['icon' => 'fa fas fa-users', 'active' => request()->segment(1) == 'customer-group']
+                                ['icon' => 'fa fas ', 'active' => request()->segment(1) == 'customer-group']
                             );
                         }
                         if (auth()->user()->can('supplier.create') || auth()->user()->can('customer.create')) {
@@ -103,7 +103,7 @@ class AdminSidebarMenu
                             );
                         }
                     },
-                    ['icon' => 'fa fas fa-address-book', 'id' => 'tour_step4']
+                    ['icon' => 'ion ion-ios-list-outline', 'id' => 'tour_step4']
                 )->order(15);
             }
 
@@ -199,7 +199,7 @@ class AdminSidebarMenu
                             ['icon' => 'fa fas fa-shield-alt', 'active' => request()->segment(1) == 'warranties']
                         );
                     },
-                    ['icon' => 'fa fas fa-cubes', 'id' => 'tour_step5']
+                    ['icon' => 'ion ion-ios-pricetags-outline', 'id' => 'tour_step5']
                 )->order(20);
             }
 
@@ -245,7 +245,7 @@ class AdminSidebarMenu
                             );
                         }
                     },
-                    ['icon' => 'fa fas fa-arrow-circle-down', 'id' => 'tour_step6']
+                    ['icon' => 'ion ion-ios-undo-outline', 'id' => 'tour_step6']
                 )->order(25);
             }
             //Sell dropdown
@@ -361,7 +361,7 @@ class AdminSidebarMenu
                             );
                         }
                     },
-                    ['icon' => 'fa fas fa-arrow-circle-up', 'id' => 'tour_step7']
+                    ['icon' => 'ion ion-ios-redo-outline', 'id' => 'tour_step7']
                 )->order(30);
             }
 
@@ -385,7 +385,7 @@ class AdminSidebarMenu
                             );
                         }
                     },
-                    ['icon' => 'fa fas fa-truck']
+                    ['icon' => 'ion ion-fork-repo']
                 )->order(35);
             }
 
@@ -409,7 +409,7 @@ class AdminSidebarMenu
                             );
                         }
                     },
-                    ['icon' => 'fa fas fa-database']
+                    ['icon' => 'ion ion-ios-paper-outline']
                 )->order(40);
             }
 
@@ -440,7 +440,7 @@ class AdminSidebarMenu
                             );
                         }
                     },
-                    ['icon' => 'fa fas fa-minus-circle']
+                    ['icon' => 'ion ion-cash']
                 )->order(45);
             }
             //Accounts dropdown
@@ -474,7 +474,7 @@ class AdminSidebarMenu
                             ['icon' => 'fa fas fa-file-alt', 'active' => request()->segment(1) == 'account' && request()->segment(2) == 'payment-account-report']
                         );
                     },
-                    ['icon' => 'fa fas fa-money-check-alt']
+                    ['icon' => 'ion ion-soup-can-outline']
                 )->order(50);
             }
 
@@ -526,7 +526,7 @@ class AdminSidebarMenu
                             $sub->url(
                                 action([\App\Http\Controllers\ReportController::class, 'getCustomerSuppliers']),
                                 __('report.contacts'),
-                                ['icon' => 'fa fas fa-address-book', 'active' => request()->segment(2) == 'customer-supplier']
+                                ['icon' => 'ion ion-ios-list-outline', 'active' => request()->segment(2) == 'customer-supplier']
                             );
                             $sub->url(
                                 action([\App\Http\Controllers\ReportController::class, 'getCustomerGroup']),
@@ -662,7 +662,7 @@ class AdminSidebarMenu
                             );
                         }
                     },
-                    ['icon' => 'fa fas fa-chart-bar', 'id' => 'tour_step8']
+                    ['icon' => 'ion ion-ios-pie-outline', 'id' => 'tour_step8']
                 )->order(55);
             }
 
@@ -693,7 +693,7 @@ class AdminSidebarMenu
 
             //Notification template menu
             if (auth()->user()->can('send_notifications')) {
-                $menu->url(action([\App\Http\Controllers\NotificationTemplateController::class, 'index']), __('lang_v1.notification_templates'), ['icon' => 'fa fas fa-envelope', 'active' => request()->segment(1) == 'notification-templates'])->order(80);
+                $menu->url(action([\App\Http\Controllers\NotificationTemplateController::class, 'index']), __('lang_v1.notification_templates'), ['icon' => 'ion ion-android-mail', 'active' => request()->segment(1) == 'notification-templates'])->order(80);
             }
 
             //Settings Dropdown
@@ -772,7 +772,7 @@ class AdminSidebarMenu
                             );
                         }
                     },
-                    ['icon' => 'fa fas fa-cog', 'id' => 'tour_step3']
+                    ['icon' => 'ion ion-ios-gear-outline', 'id' => 'tour_step3']
                 )->order(85);
             }
         });

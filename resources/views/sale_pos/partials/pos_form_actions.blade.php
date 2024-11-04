@@ -3,7 +3,7 @@
 @endphp
 <div class="row">
 	<div class="pos-form-actions">
-		<div class="col-md-12">
+		<div class="col-md-3">
 			@if($is_mobile)
 				<div class="col-md-12 text-right">
 					<b>@lang('sale.total_payable'):</b>
@@ -16,13 +16,13 @@
 			@if(!Gate::check('disable_draft') || auth()->user()->can('superadmin') || auth()->user()->can('admin'))
 				<button type="button" class="@if($is_mobile) col-xs-6 @endif btn bg-info text-white btn-default btn-flat @if($pos_settings['disable_draft'] != 0) hide @endif" id="pos-draft" @if(!empty($only_payment)) disabled @endif><i class="fas fa-edit"></i> @lang('sale.draft')</button>
 			@endif
-			@if(!Gate::check('disable_quotation') || auth()->user()->can('superadmin') || auth()->user()->can('admin'))
+			<!-- @if(!Gate::check('disable_quotation') || auth()->user()->can('superadmin') || auth()->user()->can('admin'))
 				<button type="button" class="btn btn-default bg-yellow btn-flat @if($is_mobile) col-xs-6 @endif" id="pos-quotation" @if(!empty($only_payment)) disabled @endif><i class="fas fa-edit"></i> @lang('lang_v1.quotation')</button>
-			@endif
+			@endif -->
 			@if(!Gate::check('disable_suspend_sale') || auth()->user()->can('superadmin') || auth()->user()->can('admin'))
 				@if(empty($pos_settings['disable_suspend']))
 					<button type="button" 
-					class="@if($is_mobile) col-xs-6 @endif btn bg-red btn-default btn-flat no-print pos-express-finalize" 
+					class="@if($is_mobile) col-xs-6 @endif btn bg-warning btn-default btn-flat no-print pos-express-finalize" 
 					data-pay_method="suspend"
 					title="@lang('lang_v1.tooltip_suspend')" @if(!empty($only_payment)) disabled @endif>
 					<i class="fas fa-pause" aria-hidden="true"></i>
@@ -42,18 +42,16 @@
 					</button>
 				@endif
 			@endif
-			@if(!Gate::check('disable_card') || auth()->user()->can('superadmin') || auth()->user()->can('admin'))
+			<!-- @if(!Gate::check('disable_card') || auth()->user()->can('superadmin') || auth()->user()->can('admin'))
 				<button type="button" 
 					class="btn bg-maroon btn-default btn-flat no-print @if(!empty($pos_settings['disable_suspend'])) @endif pos-express-finalize @if(!array_key_exists('card', $payment_types)) hide @endif @if($is_mobile) col-xs-6 @endif" 
 					data-pay_method="card"
 					title="@lang('lang_v1.tooltip_express_checkout_card')" >
 					<i class="fas fa-credit-card" aria-hidden="true"></i> @lang('lang_v1.express_checkout_card')
 				</button>
-			@endif
+			@endif -->
 
-			@if(!Gate::check('disable_pay_checkout') || auth()->user()->can('superadmin') || auth()->user()->can('admin'))
-				<button type="button" class="btn bg-navy btn-default @if(!$is_mobile) @endif btn-flat no-print @if($pos_settings['disable_pay_checkout'] != 0) hide @endif @if($is_mobile) col-xs-6 @endif" id="pos-finalize" title="@lang('lang_v1.tooltip_checkout_multi_pay')"><i class="fas fa-money-check-alt" aria-hidden="true"></i> @lang('lang_v1.checkout_multi_pay') </button>
-			@endif
+			
 
 			@if(!Gate::check('disable_express_checkout') || auth()->user()->can('superadmin') || auth()->user()->can('admin'))
 				<button type="button" class="btn btn-success @if(!$is_mobile) @endif btn-flat no-print @if($pos_settings['disable_express_checkout'] != 0 || !array_key_exists('cash', $payment_types)) hide @endif pos-express-finalize @if($is_mobile) col-xs-6 @endif" data-pay_method="cash" title="@lang('tooltip.express_checkout')"> <i class="fas fa-money-bill-alt" aria-hidden="true"></i> @lang('lang_v1.express_checkout_cash')</button> 
@@ -61,25 +59,31 @@
 			 
 
 			@if(empty($edit))
-				<button type="button" class="btn btn-danger btn-flat @if($is_mobile) col-xs-6 @else btn-xs @endif" id="pos-cancel"> <i class="fas fa-window-close"></i> @lang('sale.cancel')</button>
+				<button type="button" class="btn btn-danger btn-block btn-flat @if($is_mobile) col-xs-6 @else btn-xs @endif" id="pos-cancel"> <i class="fas fa-window-close"></i> @lang('sale.cancel')</button>
 			@else
 				<button type="button" class="btn btn-danger btn-flat hide @if($is_mobile) col-xs-6 @else btn-xs @endif" id="pos-delete" @if(!empty($only_payment)) disabled @endif> <i class="fas fa-trash-alt"></i> @lang('messages.delete')</button>
 			@endif
 
-			@if(!$is_mobile)
-			<div class="bg-navy pos-total text-white">
-			<span class="text">@lang('sale.total_payable')</span>
-			<input type="hidden" name="final_total" 
-										id="final_total_input" value=0>
-			<span id="total_payable" class="number">0</span>
-			</div>
-			@endif
+			
 
 			@if(!isset($pos_settings['hide_recent_trans']) || $pos_settings['hide_recent_trans'] == 0)
 			<button type="button" class="pull-right btn btn-primary btn-flat @if($is_mobile) col-xs-6 @endif" data-toggle="modal" data-target="#recent_transactions_modal" id="recent-transactions"> <i class="fas fa-clock"></i> @lang('lang_v1.recent_transactions')</button>
 			@endif
 
 		</div>
+		<div class="col-md-4">
+		@if(!Gate::check('disable_pay_checkout') || auth()->user()->can('superadmin') || auth()->user()->can('admin'))
+				<button type="button" class="m-1 btn bg-navy btn-block btn-lg @if(!$is_mobile) @endif no-print @if($pos_settings['disable_pay_checkout'] != 0) hide @endif @if($is_mobile) col-xs-6 @endif" id="pos-finalize" title="@lang('lang_v1.tooltip_checkout_multi_pay')"><i class="ion ion-ios-cart-outline" aria-hidden="true"></i> @lang('lang_v1.checkout_multi_pay') </button>
+			@endif
+		</div>
+		@if(!$is_mobile)
+			<div class="col-md-4 bg-navy pos-total text-white">
+			<span class="text">@lang('sale.total_payable')</span>
+			<input type="hidden" name="final_total" 
+										id="final_total_input" value=0>
+			<span id="total_payable" class="number pull-right">0</span>
+			</div>
+			@endif
 	</div>
 </div>
 @if(isset($transaction))

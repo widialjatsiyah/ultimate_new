@@ -78,7 +78,7 @@
             scrollX:        true,
             scrollCollapse: true,
             ajax: {
-                url: '{{action([\App\Http\Controllers\PurchaseRequisitionController::class, 'index'])}}',
+                url: '{{action([\App\Http\Controllers\PurchaseRequisitionController::class, "index"])}}',
                 data: function(d) {
                     if ($('#pr_list_filter_location_id').length) {
                         d.location_id = $('#pr_list_filter_location_id').val();

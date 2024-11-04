@@ -337,10 +337,10 @@ class SellController extends Controller
                     'action',
                     function ($row) use ($only_shipments, $is_admin, $sale_type) {
                         $html = '<div class="btn-group">
-                                    <button type="button" class="btn btn-info dropdown-toggle btn-xs" 
+                                    <button type="button" class="btn btn-outline-dark dropdown-toggle btn-xs" 
                                         data-toggle="dropdown" aria-expanded="false">'.
                                         __('messages.actions').
-                                        '<span class="caret"></span><span class="sr-only">Toggle Dropdown
+                                        '<span class="sr-only">Toggle Dropdown
                                         </span>
                                     </button>
                                     <ul class="dropdown-menu dropdown-menu-left" role="menu">';
@@ -1312,7 +1312,7 @@ class SellController extends Controller
                  ->addColumn(
                     'action', function ($row) {
                         $html = '<div class="btn-group">
-                                <button type="button" class="btn btn-info dropdown-toggle btn-xs" 
+                                <button type="button" class="btn btn-outline-dark dropdown-toggle btn-xs" 
                                     data-toggle="dropdown" aria-expanded="false">'.
                                     __('messages.actions').
                                     '<span class="caret"></span><span class="sr-only">Toggle Dropdown

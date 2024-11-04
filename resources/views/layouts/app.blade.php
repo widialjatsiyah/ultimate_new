@@ -27,7 +27,8 @@
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
         <title>@yield('title') - {{ Session::get('business.name') }}</title>
-        
+       
+        <script src="" href="{{ asset('bootstrap5/js/bootstrap.min.js?v='.$asset_v) }}"></script>
         @include('layouts.partials.css')
 
         @yield('css')

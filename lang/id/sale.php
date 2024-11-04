@@ -22,7 +22,7 @@ return [
     'total' => 'Total',
     'order_tax' => 'Pajak Pesanan',
     'discount' => 'Diskon',
-    'total_payable' => 'Total Hutang',
+    'total_payable' => 'Grand Total',
     'cancel' => 'Batal',
     'draft' => 'Konsep',
     'finalize' => 'Bayar & Checkout',

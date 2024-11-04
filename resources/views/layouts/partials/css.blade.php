@@ -1,3 +1,5 @@
+
+<link rel="stylesheet" href="{{ asset('bootstrap5/css/bootstrap.min.css?v='.$asset_v) }}">
 <link rel="stylesheet" href="{{ asset('css/vendor.css?v='.$asset_v) }}">
 
 @if( in_array(session()->get('user.language', config('app.locale')), config('constants.langs_rtl')) )
@@ -7,6 +9,8 @@
 @yield('css')
 
 <!-- app css -->
+<!-- <link rel="stylesheet" href="{{ asset('bootstrap5/css/bootstrap.min.css?v='.$asset_v) }}"> -->
+
 <link rel="stylesheet" href="{{ asset('css/app.css?v='.$asset_v) }}">
 
 @if(isset($pos_layout) && $pos_layout)
