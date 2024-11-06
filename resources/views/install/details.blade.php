@@ -159,7 +159,7 @@
 
                   <div class="col-md-12">
                     <a href="{{route('install.index')}}" class="btn btn-default pull-left back_button" tabindex="-1">Back</a>
-                    <button type="submit" id="install_button" class="btn btn-primary pull-right">Install</button>
+                    <button type="submit" id="install_button" class="btn rounded-pill btn-primary pull-right">Install</button>
                   </div>
 
                   <div class="col-md-12 text-center text-danger install_msg hide">

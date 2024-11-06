@@ -20,7 +20,7 @@
         @can('brand.create')
             @slot('tool')
                 <div class="box-tools">
-                    <button type="button" class="btn btn-block btn-primary btn-modal" 
+                    <button type="button" class="btn btn-block btn-primary rounded-pill btn-modal" 
                         data-href="{{action([\App\Http\Controllers\BrandController::class, 'create'])}}" 
                         data-container=".brands_modal">
                         <i class="fa fa-plus"></i> @lang( 'messages.add' )</button>

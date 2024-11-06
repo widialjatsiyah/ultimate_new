@@ -19,7 +19,7 @@
     @component('components.widget', ['class' => 'box-primary', 'title' => __( 'business.all_your_business_locations' )])
         @slot('tool')
             <div class="box-tools">
-                <button type="button" class="btn btn-block btn-primary btn-modal" 
+                <button type="button" class="btn btn-block btn-primary rounded-pill btn-modal" 
                     data-href="{{action([\App\Http\Controllers\BusinessLocationController::class, 'create'])}}" 
                     data-container=".location_add_modal">
                     <i class="fa fa-plus"></i> @lang( 'messages.add' )</button>

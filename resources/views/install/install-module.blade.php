@@ -67,7 +67,7 @@
                     {{-- @include('install.partials.e_license') --}}
 
                     <div class="col-md-12">
-                        <button type="submit" id="install_button" class="btn btn-primary pull-right">I Agree, Install</button>
+                        <button type="submit" id="install_button" class="btn rounded-pill btn-primary pull-right">I Agree, Install</button>
                     </div>
               </form>
             </div>

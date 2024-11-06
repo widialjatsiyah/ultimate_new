@@ -95,7 +95,7 @@
                           <span class="info-box-number total_sell_return"><i class="fas fa-sync fa-spin fa-fw margin-bottom"></i></span>
                         </div>
                         <!-- /.info-box-content -->
-                        <p class="mb-0 text-muted fs-10 mt-5">{{ __('lang_v1.total_sell_return')}}: <span class="total_sr"></span><br>
+                        <p class="mb-0 text-muted fs-10 mt-1">{{ __('lang_v1.total_sell_return')}}: <span class="total_sr"></span><br>
                             {{ __('lang_v1.total_sell_return_paid')}}<span class="total_srp"></span></p>
                     </div>
                   <!-- /.info-box -->
@@ -144,7 +144,7 @@
                           <span class="info-box-number total_purchase_return"><i class="fas fa-sync fa-spin fa-fw margin-bottom"></i></span>
                         </div>
                         <!-- /.info-box-content -->
-                         <p class="mb-0 text-muted fs-10 mt-5">{{ __('lang_v1.total_purchase_return')}}: <span class="total_pr"></span><br>
+                         <p class="mb-0 text-muted fs-10 mt-1">{{ __('lang_v1.total_purchase_return')}}: <span class="total_pr"></span><br>
                             {{ __('lang_v1.total_purchase_return_paid')}}<span class="total_prp"></span></p>
                     </div>
                   <!-- /.info-box -->
@@ -180,7 +180,7 @@
               	<!-- sales chart start -->
               	<div class="row">
               		<div class="col-sm-12">
-                        @component('components.widget', ['class' => 'box-primary', 'title' => __('home.sells_last_30_days')])
+                        @component('components.widget', ['class' => 'box-danger', 'title' => __('home.sells_last_30_days')])
                           {!! $sells_chart_1->container() !!}
                         @endcomponent
               		</div>

@@ -90,6 +90,7 @@ class BusinessLocation extends Model
         }
     }
 
+    
     public function price_group()
     {
         return $this->belongsTo(\App\SellingPriceGroup::class, 'selling_price_group_id');

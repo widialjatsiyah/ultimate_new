@@ -47,7 +47,7 @@
                   </div>
                   
                   <div class="col-md-12">
-                    <button type="submit" class="btn btn-primary pull-right" id="install_button">Install</button>
+                    <button type="submit" class="btn rounded-pill btn-primary pull-right" id="install_button">Install</button>
                   </div>
 
                   <div class="col-md-12 text-center text-danger install_msg hide">

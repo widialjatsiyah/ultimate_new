@@ -467,7 +467,58 @@
         <hr>
         @endif
 
-        @if(!empty($common_settings['enable_purchase_requisition']))
+        <!-- Transfer Stok -->
+        <div class="row check_group">
+            <div class="col-md-1">
+              <h4>Transfer Stok</h4>
+            </div>
+            <div class="col-md-2">
+              <div class="checkbox">
+                  <label>
+                    <input type="checkbox" class="check_all input-icheck" > Pilih Semua
+                  </label>
+                </div>
+            </div>
+            <div class="col-md-9">
+              <div class="col-md-12">
+                <div class="checkbox">
+                <label>
+                    {!! Form::checkbox('permissions[]', 'transfer_stock.view', false, 
+                    [ 'class' => 'input-icheck']); !!} {{ __( 'Lihat Transfer Stok' ) }}
+                  </label>
+                </div>
+              </div>
+              <div class="col-md-12">
+                <div class="checkbox">
+                  <label>
+                    {!! Form::checkbox('permissions[]', 'transfer_stock.create', false, 
+                    [ 'class' => 'input-icheck']); !!} {{ __( 'Buat Transfer Stok' ) }}
+                  </label>
+                </div>
+              </div>
+              <div class="col-md-12">
+                <div class="checkbox">
+                  <label>
+                    {!! Form::checkbox('permissions[]', 'transfer_stock.update', false, 
+                    [ 'class' => 'input-icheck']); !!} {{ __( 'Edit Transfer Stok' ) }}
+                  </label>
+                </div>
+              </div>
+              <div class="col-md-12">
+                <div class="checkbox">
+                  <label>
+                    {!! Form::checkbox('permissions[]', 'transfer_stock.delete', false, 
+                    [ 'class' => 'input-icheck']); !!} {{ __( 'Hapus Transfer Stok' ) }}
+                  </label>
+                </div>
+              </div>
+
+            </div>
+          </div>
+          <hr>
+        
+        <!-- End Transfer Stok  -->
+          @if(!empty($common_settings['enable_purchase_requisition']))
           <div class="row check_group">
             <div class="col-md-1">
               <h4>@lang( 'lang_v1.purchase_requisition' )</h4>

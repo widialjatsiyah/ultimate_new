@@ -1,6 +1,5 @@
 @inject('request', 'Illuminate\Http\Request')
 
-<div class="container-fluid">
 
 	<!-- Language changer -->
 	<div class="row">

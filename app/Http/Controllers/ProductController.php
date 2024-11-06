@@ -72,7 +72,7 @@ class ProductController extends Controller
             //Filter by location
             $location_id = request()->get('location_id', null);
             $permitted_locations = auth()->user()->permitted_locations();
-
+           
             $query = Product::with(['media'])
                 ->leftJoin('brands', 'products.brand_id', '=', 'brands.id')
                 ->join('units', 'products.unit_id', '=', 'units.id')
@@ -83,6 +83,8 @@ class ProductController extends Controller
                 ->leftJoin('variation_location_details as vld', function ($join) use ($permitted_locations) {
                     $join->on('vld.variation_id', '=', 'v.id');
                     if ($permitted_locations != 'all') {
+                        // var_dump($permitted_locations);
+                        // die();
                         $join->whereIn('vld.location_id', $permitted_locations);
                     }
                 })

@@ -16,7 +16,7 @@
         @can('tax_rate.create')
             @slot('tool')
                 <div class="box-tools">
-                    <button type="button" class="btn btn-block btn-primary btn-modal" 
+                    <button type="button" class="btn btn-block btn-primary rounded-pill btn-modal" 
                             data-href="{{action([\App\Http\Controllers\TaxRateController::class, 'create'])}}" 
                             data-container=".tax_rate_modal">
                             <i class="fa fa-plus"></i> @lang( 'messages.add' )</button>
@@ -45,7 +45,7 @@
         @can('tax_rate.create')
             @slot('tool')
                 <div class="box-tools">
-                    <button type="button" class="btn btn-block btn-primary btn-modal" 
+                    <button type="button" class="btn btn-block btn-primary rounded-pill btn-modal" 
                     data-href="{{action([\App\Http\Controllers\GroupTaxController::class, 'create'])}}" 
                     data-container=".tax_group_modal">
                     <i class="fa fa-plus"></i> @lang( 'messages.add' )</button>

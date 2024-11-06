@@ -53,7 +53,7 @@
 
               @include('install.partials.e_license')
               
-              <a href="{{route('install.details')}}" class="btn btn-primary pull-right">I Agree, Let's Go!</a>
+              <a href="{{route('install.details')}}" class="btn rounded-pill btn-primary pull-right">I Agree, Let's Go!</a>
             </div>
           <!-- /.box-body -->
           </div>

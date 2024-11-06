@@ -2,9 +2,14 @@
 @section('title', __('lang_v1.login'))
 
 @section('content')
-<div class="row justify-content-center">
-<div class=" col-md-4 col-xs-12">
-        <p class="form-header text-white">@lang('lang_v1.login')</p>
+<!-- <div class="row justify-content-center">
+<div class=" col-md-4 col-xs-12"> -->
+    
+<div style=" display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px;">
+    <div class="box box-primary mt-5 p-5" style="width: 30%; ">
+        
+        <div class="box-body">
+        <p class="form-header text-primary">@lang('lang_v1.login')</p>
         <form method="POST" action="{{ route('login') }}" id="login-form">
             {{ csrf_field() }}
             <div class="form-group has-feedback {{ $errors->has('username') ? ' has-error' : '' }}">
@@ -40,7 +45,7 @@
             </div>
             <br>
             <div class="form-group">
-                <button type="submit" class="btn btn-primary btn-flat btn-login">@lang('lang_v1.login')</button>
+                <button type="submit" class="btn btn-primary rounded-pill  btn-login">@lang('lang_v1.login')</button>
                 @if(config('app.env') != 'demo')
                 <a href="{{ route('password.request') }}" class="pull-right">
                     @lang('lang_v1.forgot_your_password')
@@ -48,8 +53,11 @@
             @endif
             </div>
         </form>
+        </div>
     </div>
-</div>
+</div> 
+    <!-- </div>
+</div> -->
     
 @stop
 @section('javascript')

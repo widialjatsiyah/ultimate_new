@@ -19,7 +19,7 @@
     @component('components.widget', ['class' => 'box-primary', 'title' => __('lang_v1.all_variations')])
         @slot('tool')
             <div class="box-tools">
-                <button type="button" class="btn btn-block btn-primary btn-modal" 
+                <button type="button" class="btn btn-block btn-primary rounded-pill btn-modal" 
                 data-href="{{action([\App\Http\Controllers\VariationTemplateController::class, 'create'])}}" 
                 data-container=".variation_modal">
                 <i class="fa fa-plus"></i> @lang('messages.add')</button>

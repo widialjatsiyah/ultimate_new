@@ -15,7 +15,7 @@
     @component('components.widget', ['class' => 'box-primary', 'title' => __( 'expense.all_your_expense_categories' )])
         @slot('tool')
             <div class="box-tools">
-                <button type="button" class="btn btn-block btn-primary btn-modal" 
+                <button type="button" class="btn btn-block btn-primary rounded-pill btn-modal" 
                 data-href="{{action([\App\Http\Controllers\ExpenseCategoryController::class, 'create'])}}" 
                 data-container=".expense_category_modal">
                 <i class="fa fa-plus"></i> @lang( 'messages.add' )</button>

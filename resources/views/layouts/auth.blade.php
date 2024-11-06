@@ -20,7 +20,7 @@
     <![endif]-->
     <style>
             body {
-                background-color: #243949;
+                background-color:rgba(1, 1, 122, 1);
             }
             h1 {
                 color: #fff;
@@ -32,13 +32,15 @@
     @if (session('status'))
         <input type="hidden" id="status_span" data-status="{{ session('status.success') }}" data-msg="{{ session('status.msg') }}">
     @endif
-
-    @if(!isset($no_header))
+<div class="container-fluid">
+@if(!isset($no_header))
         @include('layouts.partials.header-auth')
     @endif
 
     @yield('content')
-        </div>
+        
+</div>
+   
     @include('layouts.partials.javascripts')
     <!-- Scripts -->
     <script src="{{ asset('js/login.js?v=' . $asset_v) }}"></script>

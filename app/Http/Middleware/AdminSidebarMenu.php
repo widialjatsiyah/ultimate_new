@@ -366,18 +366,18 @@ class AdminSidebarMenu
             }
 
             //Stock transfer dropdown
-            if (in_array('stock_transfers', $enabled_modules) && (auth()->user()->can('purchase.view') || auth()->user()->can('purchase.create'))) {
+            if (in_array('stock_transfers', $enabled_modules) && (auth()->user()->can('transfer_stock.view') || auth()->user()->can('transfer_stock.create'))) {
                 $menu->dropdown(
                     __('lang_v1.stock_transfers'),
                     function ($sub) {
-                        if (auth()->user()->can('purchase.view')) {
+                        if (auth()->user()->can('transfer_stock.view')) {
                             $sub->url(
                                 action([\App\Http\Controllers\StockTransferController::class, 'index']),
                                 __('lang_v1.list_stock_transfers'),
                                 ['icon' => 'fa fas fa-list', 'active' => request()->segment(1) == 'stock-transfers' && request()->segment(2) == null]
                             );
                         }
-                        if (auth()->user()->can('purchase.create')) {
+                        if (auth()->user()->can('transfer_stock.create')) {
                             $sub->url(
                                 action([\App\Http\Controllers\StockTransferController::class, 'create']),
                                 __('lang_v1.add_stock_transfer'),

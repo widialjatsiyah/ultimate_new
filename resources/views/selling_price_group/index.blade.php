@@ -33,7 +33,7 @@
     @component('components.widget', ['class' => 'box-primary', 'title' => __( 'lang_v1.all_selling_price_group' ), 'help_text' => __('lang_v1.selling_price_help_text')])
         @slot('tool')
             <div class="box-tools">
-                <button type="button" class="btn btn-block btn-primary btn-modal" 
+                <button type="button" class="btn btn-block btn-primary rounded-pill btn-modal" 
                     data-href="{{action([\App\Http\Controllers\SellingPriceGroupController::class, 'create'])}}" 
                     data-container=".view_modal">
                     <i class="fa fa-plus"></i> @lang( 'messages.add' )</button>

@@ -51,43 +51,78 @@ class StockTransferController extends Controller
      */
     public function index()
     {
-        if (! auth()->user()->can('purchase.view') && ! auth()->user()->can('purchase.create')) {
+        if (! auth()->user()->can('transfer_stock.view') && ! auth()->user()->can('transfer_stock.create')) {
             abort(403, 'Unauthorized action.');
         }
-
+         // print_r($permitted_locations[0]);
+        // die();
         $statuses = $this->stockTransferStatuses();
-
+        $permitted_locations = auth()->user()->permitted_locations();
+       
         if (request()->ajax()) {
+           
             $business_id = request()->session()->get('user.business_id');
             $edit_days = request()->session()->get('business.transaction_edit_days');
-
-            $stock_transfers = Transaction::join(
-                'business_locations AS l1',
-                'transactions.location_id',
-                '=',
-                'l1.id'
-            )
-                    ->join('transactions as t2', 't2.transfer_parent_id', '=', 'transactions.id')
-                    ->join(
-                        'business_locations AS l2',
-                        't2.location_id',
-                        '=',
-                        'l2.id'
-                    )
-                    ->where('transactions.business_id', $business_id)
-                    ->where('transactions.type', 'sell_transfer')
-                    ->select(
-                        'transactions.id',
-                        'transactions.transaction_date',
-                        'transactions.ref_no',
-                        'l1.name as location_from',
-                        'l2.name as location_to',
-                        'transactions.final_total',
-                        'transactions.shipping_charges',
-                        'transactions.additional_notes',
-                        'transactions.id as DT_RowId',
-                        'transactions.status'
-                    );
+            if( $permitted_locations!='all'){
+                
+                $stock_transfers = Transaction::join(
+                    'business_locations AS l1',
+                    'transactions.location_id',
+                    '=',
+                    'l1.id'
+                )
+                        ->join('transactions as t2', 't2.transfer_parent_id', '=', 'transactions.id')
+                        ->join(
+                            'business_locations AS l2',
+                            't2.location_id',
+                            '=',
+                            'l2.id'
+                        )
+                        ->where('transactions.business_id', $business_id)
+                        ->where('t2.location_id', $permitted_locations[0])
+                        // ->where('transactions.type', 'purchase_transfer')
+                        ->select(
+                            'transactions.id',
+                            'transactions.transaction_date',
+                            'transactions.ref_no',
+                            'l1.name as location_from',
+                            'l2.name as location_to',
+                            'transactions.final_total',
+                            'transactions.shipping_charges',
+                            'transactions.additional_notes',
+                            'transactions.id as DT_RowId',
+                            'transactions.status'
+                        );
+            }else{
+                $stock_transfers = Transaction::join(
+                    'business_locations AS l1',
+                    'transactions.location_id',
+                    '=',
+                    'l1.id'
+                )
+                        ->join('transactions as t2', 't2.transfer_parent_id', '=', 'transactions.id')
+                        ->join(
+                            'business_locations AS l2',
+                            't2.location_id',
+                            '=',
+                            'l2.id'
+                        )
+                        ->where('transactions.business_id', $business_id)
+                        ->where('transactions.type', 'sell_transfer')
+                        ->select(
+                            'transactions.id',
+                            'transactions.transaction_date',
+                            'transactions.ref_no',
+                            'l1.name as location_from',
+                            'l2.name as location_to',
+                            'transactions.final_total',
+                            'transactions.shipping_charges',
+                            'transactions.additional_notes',
+                            'transactions.id as DT_RowId',
+                            'transactions.status'
+                        );
+            }
+    
 
             return Datatables::of($stock_transfers)
                 ->addColumn('action', function ($row) use ($edit_days) {
@@ -98,8 +133,9 @@ class StockTransferController extends Controller
                     $date = \Carbon::parse($row->transaction_date)
                         ->addDays($edit_days);
                     $today = today();
-
-                    if ($date->gte($today)) {
+                    $permitted_loc = auth()->user()->permitted_locations();
+       
+                    if ($date->gte($today) && $permitted_loc == 'all' && $row->status != 'final') {
                         $html .= '&nbsp;
                         <button type="button" data-href="'.action([\App\Http\Controllers\StockTransferController::class, 'destroy'], [$row->id]).'" class="btn btn-danger btn-xs delete_stock_transfer"><i class="fa fa-trash" aria-hidden="true"></i> '.__('messages.delete').'</button>';
                     }
@@ -146,7 +182,7 @@ class StockTransferController extends Controller
      */
     public function create()
     {
-        if (! auth()->user()->can('purchase.create')) {
+        if (! auth()->user()->can('transfer_stock.create')) {
             abort(403, 'Unauthorized action.');
         }
 
@@ -158,11 +194,12 @@ class StockTransferController extends Controller
         }
 
         $business_locations = BusinessLocation::forDropdown($business_id);
+        $business_locations_all = BusinessLocation::forDropdown($business_id,true);
 
         $statuses = $this->stockTransferStatuses();
 
         return view('stock_transfer.create')
-                ->with(compact('business_locations', 'statuses'));
+                ->with(compact('business_locations', 'business_locations_all','statuses'));
     }
 
     private function stockTransferStatuses()
@@ -182,7 +219,7 @@ class StockTransferController extends Controller
      */
     public function store(Request $request)
     {
-        if (! auth()->user()->can('purchase.create')) {
+        if (! auth()->user()->can('transfer_stock.create')) {
             abort(403, 'Unauthorized action.');
         }
 
@@ -367,7 +404,7 @@ class StockTransferController extends Controller
      */
     public function show($id)
     {
-        if (! auth()->user()->can('purchase.view')) {
+        if (! auth()->user()->can('transfer_stock.view')) {
             abort(403, 'Unauthorized action.');
         }
 
@@ -430,7 +467,7 @@ class StockTransferController extends Controller
      */
     public function destroy($id)
     {
-        if (! auth()->user()->can('purchase.delete')) {
+        if (! auth()->user()->can('transfer_stock.delete')) {
             abort(403, 'Unauthorized action.');
         }
         try {
@@ -656,7 +693,7 @@ class StockTransferController extends Controller
      */
     public function update(Request $request, $id)
     {
-        if (! auth()->user()->can('purchase.create')) {
+        if (! auth()->user()->can('transfer_stock.update')) {
             abort(403, 'Unauthorized action.');
         }
 
@@ -869,7 +906,7 @@ class StockTransferController extends Controller
      */
     public function updateStatus(Request $request, $id)
     {
-        if (! auth()->user()->can('purchase.update')) {
+        if (! auth()->user()->can('transfer_stock.update')) {
             abort(403, 'Unauthorized action.');
         }
 
