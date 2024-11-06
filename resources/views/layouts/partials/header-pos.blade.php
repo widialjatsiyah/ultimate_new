@@ -27,12 +27,12 @@
   <input type="hidden" id="pos_redirect_url" value="{{$pos_redirect_url}}">
   <div class="row">
     <div class="col-md-6">
-      <div class=" mt-5" style="display: flex;">
-        <p ><strong>@lang('sale.location'): &nbsp;</strong> 
+      <div class=" m-1" style="display: flex;">
+        <p>
           @if(empty($transaction->location_id))
             @if(count($business_locations) > 1)
-            <div style="width: 28%;margin-bottom: 5px;">
-               {!! Form::select('select_location_id', $business_locations, $default_location->id ?? null , ['class' => 'form-select form-select-sm',
+            <div style="width: 28%;">
+               {!! Form::select('select_location_id', $business_locations, $default_location->id ?? null , ['class' => 'form-control input-sm',
                 'id' => 'select_location_id', 
                 'required', 'autofocus'], $bl_attributes); !!}
             </div>
@@ -41,7 +41,8 @@
             @endif
           @endif
 
-          @if(!empty($transaction->location_id)) {{$transaction->location->name}} @endif &nbsp; <span class="curr_datetime">{{ @format_datetime('now') }}</span> <i class="fa fa-keyboard hover-q text-muted" aria-hidden="true" data-container="body" data-toggle="popover" data-placement="bottom" data-content="@include('sale_pos.partials.keyboard_shortcuts_details')" data-html="true" data-trigger="hover" data-original-title="" title=""></i>
+          @if(!empty($transaction->location_id)) {{$transaction->location->name}} @endif &nbsp; <span class="curr_datetime">{{ @format_datetime('now') }}</span> &nbsp;
+          <i class="fa fa-keyboard hover-q text-danger" style="font-size:22px" aria-hidden="true" data-container="body" data-toggle="popover" data-placement="bottom" data-content="@include('sale_pos.partials.keyboard_shortcuts_details')" data-html="true" data-trigger="hover" data-original-title="" title=""></i>
         </p>
       </div>
     </div>

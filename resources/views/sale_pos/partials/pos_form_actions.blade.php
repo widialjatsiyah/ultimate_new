@@ -22,7 +22,7 @@
 			@if(!Gate::check('disable_suspend_sale') || auth()->user()->can('superadmin') || auth()->user()->can('admin'))
 				@if(empty($pos_settings['disable_suspend']))
 					<button type="button" 
-					class="@if($is_mobile) col-xs-6 @endif btn bg-warning btn-default btn-flat no-print pos-express-finalize" 
+					class="@if($is_mobile) col-xs-6 @endif btn btn-warning mb-1 btn-flat no-print pos-express-finalize" 
 					data-pay_method="suspend"
 					title="@lang('lang_v1.tooltip_suspend')" @if(!empty($only_payment)) disabled @endif>
 					<i class="fas fa-pause" aria-hidden="true"></i>
@@ -35,7 +35,7 @@
 				@if(empty($pos_settings['disable_credit_sale_button']))
 					<input type="hidden" name="is_credit_sale" value="0" id="is_credit_sale">
 					<button type="button" 
-					class="btn bg-purple btn-default btn-flat no-print pos-express-finalize @if($is_mobile) col-xs-6 @endif" 
+					class="btn bg-purple btn-flat mb-1 no-print pos-express-finalize @if($is_mobile) col-xs-6 @endif" 
 					data-pay_method="credit_sale"
 					title="@lang('lang_v1.tooltip_credit_sale')" @if(!empty($only_payment)) disabled @endif>
 						<i class="fas fa-check" aria-hidden="true"></i> @lang('lang_v1.credit_sale')

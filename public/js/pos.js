@@ -1,5 +1,7 @@
 $(document).ready(function() {
     customer_set = false;
+
+    element.requestFullscreen()
     //Prevent enter key function except texarea
     $('form').on('keyup keypress', function(e) {
         var keyCode = e.keyCode || e.which;
