@@ -33,6 +33,10 @@ $(document).ready(function() {
                             //Check if enabled or not
                             if (result.receipt.is_enabled) {
                                 pos_print(result.receipt);
+                                setTimeout(function() {
+                                    window.close();
+                                }, 1000);
+                                // window.close();
                             }
                         } else {
                             toastr.error(result.msg);
@@ -79,6 +83,7 @@ function pos_print(receipt) {
             window.print();
             document.title = title;
         }, 1000);
+        // window.close();
     }
 }
 

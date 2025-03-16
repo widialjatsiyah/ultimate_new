@@ -3,7 +3,15 @@
 
     <div class="modal-header">
       <button type="button" class="close no-print" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-      <h3 class="modal-title">@lang( 'cash_register.register_details' ) ( {{ \Carbon::createFromFormat('Y-m-d H:i:s', $register_details->open_time)->format('jS M, Y h:i A') }} -  {{\Carbon::createFromFormat('Y-m-d H:i:s', $close_time)->format('jS M, Y h:i A')}} )</h3>
+      <div style="font-size:10px; font-weight:bolder">
+           <span>@lang( 'cash_register.register_details' ) </span> 
+          <br>
+          
+         <span>Buka Kasir :   {{ \Carbon::createFromFormat('Y-m-d H:i:s', $register_details->open_time)->format('d M, Y h:i A') }} </span> 
+         <br>
+         <span>Tutup Kasir : {{\Carbon::createFromFormat('Y-m-d H:i:s', $close_time)->format('d M, Y h:i A')}} </span>
+      </div>
+        
     </div>
 
     <div class="modal-body">
@@ -13,7 +21,7 @@
         @php
           $total = 0;
         @endphp
-        <div class="row">
+        <div class="row hide">
           <div class="col-md-8 col-sm-12">
             <h3>@lang( 'lang_v1.cash_denominations' )</h3>
             <table class="table table-slim">
@@ -53,10 +61,9 @@
         </div>
       @endif
       
-      <div class="row">
+      <div class="row" style="font-size:10px">
         <div class="col-xs-6">
           <b>@lang('report.user'):</b> {{ $register_details->user_name}}<br>
-          <b>@lang('business.email'):</b> {{ $register_details->email}}<br>
           <b>@lang('business.business_location'):</b> {{ $register_details->location_name}}<br>
         </div>
         @if(!empty($register_details->closing_note))

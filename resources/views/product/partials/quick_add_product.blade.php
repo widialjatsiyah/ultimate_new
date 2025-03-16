@@ -135,7 +135,7 @@
           </div>
         </div>
         <div class="clearfix"></div>
-        <div class="col-sm-8">
+        <div class="col-sm-8 hide">
           <div class="form-group">
             {!! Form::label('product_description', __('lang_v1.product_description') . ':') !!}
               {!! Form::textarea('product_description', null, ['class' => 'form-control']); !!}

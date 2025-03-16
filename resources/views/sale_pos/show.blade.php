@@ -5,10 +5,10 @@
     <h4 class="modal-title" id="modalTitle"> @lang('sale.sell_details') (<b>@if($sell->type == 'sales_order') @lang('restaurant.order_no') @else @lang('sale.invoice_no') @endif :</b> {{ $sell->invoice_no }})
     </h4>
 </div>
-<div class="modal-body">
+<div class="modal-body" >
     <div class="row">
       <div class="col-xs-12">
-          <p class="pull-right"><b>@lang('messages.date'):</b> {{ @format_date($sell->transaction_date) }}</p>
+          <p class="pull-right"><b>@lang('messages.date'):</b> {{ @format_date($sell->transaction_date) }} </p>
       </div>
     </div>
     <div class="row">

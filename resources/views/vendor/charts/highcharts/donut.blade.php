@@ -8,7 +8,7 @@
             ],
             chart: {
                 renderTo: "{{ $model->id }}",
-                @include('charts::_partials.dimension.js2')
+                @include('charts::_partials.dimension.js2'),
                 plotBackgroundColor: null,
                 plotBorderWidth: null,
                 plotShadow: false,

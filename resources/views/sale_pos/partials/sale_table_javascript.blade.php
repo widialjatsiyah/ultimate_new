@@ -14,7 +14,7 @@ $('#sell_list_filter_date_range').on('cancel.daterangepicker', function(ev, pick
     sell_table.ajax.reload();
 });
 
-$(document).on('change', '#sell_list_filter_location_id, #sell_list_filter_customer_id, #sell_list_filter_payment_status, #created_by, #sales_cmsn_agnt, #service_staffs, #shipping_status',  function() {
+$(document).on('change', '#sell_list_filter_location_id, #sell_list_filter_customer_id, #sell_list_filter_payment_status, #created_by, #sales_cmsn_agnt, #service_staffs, #shipping_status,#sell_list_filter_payment_type',  function() {
     sell_table.ajax.reload();
 });
 
@@ -63,7 +63,12 @@ sell_table = $('#sell_table').DataTable({
                 if($('#only_subscriptions').length && $('#only_subscriptions').is(':checked')) {
                     d.only_subscriptions = 1;
                 }
-
+                
+                
+                if($('#sell_list_filter_payment_type').length && $('#sell_list_filter_payment_type').val()) {
+                    d.payment_type = $('#sell_list_filter_payment_type').val();
+                }
+                
                 d = __datatable_ajax_callback(d);
             }
         },
@@ -99,7 +104,10 @@ sell_table = $('#sell_table').DataTable({
             var footer_total_paid = 0;
             var footer_total_remaining = 0;
             var footer_total_sell_return_due = 0;
+            
             for (var r in data){
+                
+                // console.log(data[r]);
                 footer_sale_total += $(data[r].final_total).data('orig-value') ? parseFloat($(data[r].final_total).data('orig-value')) : 0;
                 footer_total_paid += $(data[r].total_paid).data('orig-value') ? parseFloat($(data[r].total_paid).data('orig-value')) : 0;
                 footer_total_remaining += $(data[r].total_remaining).data('orig-value') ? parseFloat($(data[r].total_remaining).data('orig-value')) : 0;
@@ -113,6 +121,7 @@ sell_table = $('#sell_table').DataTable({
 
             $('.footer_payment_status_count').html(__count_status(data, 'payment_status'));
             $('.service_type_count').html(__count_status(data, 'types_of_service_name'));
+            // $('.payment_method_count').html(__count_status(data, 'payment_methods'));
             $('.payment_method_count').html(__count_status(data, 'payment_methods'));
         },
         createdRow: function( row, data, dataIndex ) {

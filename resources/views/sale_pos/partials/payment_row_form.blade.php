@@ -9,7 +9,7 @@
 	@endphp
 	<div class="{{$col_class}}">
 		<div class="form-group">
-			{!! Form::label("amount_$row_index" ,__('sale.amount') . ':*') !!}
+			{!! Form::label("amount_$row_index" ,__('sale.amount') . ':*') !!} <small class="text-danger">arah_bawah</small>
 			<div class="input-group">
 				<span class="input-group-addon">
 					<i class="fas fa-money-bill-alt"></i>
@@ -33,10 +33,10 @@
 	@endif
 	<div class="{{$col_class}}">
 		<div class="form-group">
-			{!! Form::label("method_$row_index" , __('lang_v1.payment_method') . ':*') !!}
+			{!! Form::label("method_$row_index" , __('lang_v1.payment_method') . ':*') !!} <small class="text-danger">tab+spasi</small>
 			<div class="input-group">
 				<span class="input-group-addon">
-					<i class="fas fa-money-bill-alt"></i>
+					<i class="fas fa-money-bill-alt"></i> 
 				</span>
 				@php
 					$_payment_method = empty($payment_line['method']) && array_key_exists('cash', $payment_types) ? 'cash' : $payment_line['method'];
@@ -134,7 +134,7 @@
 	@endif
 	<div class="clearfix"></div>
 		@include('sale_pos.partials.payment_type_details')
-	<div class="col-md-12">
+	<div class="col-md-12 hide">
 		<div class="form-group">
 			{!! Form::label("note_$row_index", __('sale.payment_note') . ':') !!}
 			{!! Form::textarea("payment[$row_index][note]", $payment_line['note'], ['class' => 'form-control', 'rows' => 3, 'id' => "note_$row_index"]); !!}

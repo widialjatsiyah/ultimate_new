@@ -1024,6 +1024,36 @@ class ProductUtil extends Util
      * @param  int  $tax_id
      * @return decimal
      */
+    public function getVariationGroupPriceBaru($variation_id, $price_group_id, $tax_id)
+    {
+        $price_group = VariationGroupPrice::where('variation_id', $variation_id)
+                        ->where('price_group_id', $price_group_id)
+                        ->join('units', 'variation_group_prices.unit_id', '=', 'units.id')
+                        ->select(['price_inc_tax', 'price_type','actual_name'])
+                        ->get();
+
+        return $price_group;
+
+        // if(isset($price_group->price_type) && $price_group->price_type == 'percentage'){
+        //     //calculate the price
+        //     $variation = Variation::find($variation_id);
+        //     $price_inc_tax = $this->calc_percentage($variation->sell_price_inc_tax, $price_group->price_inc_tax);
+        // } else {
+        //     $price_inc_tax = $price_group->price_inc_tax;
+        // }
+
+        // $price_exc_tax = $price_inc_tax;
+        // if (! empty($price_inc_tax) && ! empty($tax_id)) {
+        //     $tax_amount = TaxRate::where('id', $tax_id)->value('amount');
+        //     $price_exc_tax = $this->calc_percentage_base($price_inc_tax, $tax_amount);
+        // }
+
+        // return [
+        //     'price_inc_tax' => $price_inc_tax,
+        //     'price_exc_tax' => $price_exc_tax,
+        // ];
+    }
+
     public function getVariationGroupPrice($variation_id, $price_group_id, $tax_id)
     {
         $price_group = VariationGroupPrice::where('variation_id', $variation_id)
@@ -1168,6 +1198,143 @@ class ProductUtil extends Util
      * @param  string  $before_status = null
      * @return array
      */
+     
+     public function createOrUpdatePurchaseLinesNew($transaction, $input_data, $currency_details, $enable_product_editing,$c_supplier, $before_status = null)
+     {
+         $updated_purchase_lines = [];
+         $updated_purchase_line_ids = [0];
+         $exchange_rate = ! empty($transaction->exchange_rate) ? $transaction->exchange_rate : 1;
+ 
+         foreach ($input_data as $data) {
+             $multiplier = 1;
+             if (isset($data['sub_unit_id']) && $data['sub_unit_id'] == $data['product_unit_id']) {
+                 unset($data['sub_unit_id']);
+             }
+ 
+             if (! empty($data['sub_unit_id'])) {
+                 $unit = Unit::find($data['sub_unit_id']);
+                 $multiplier = ! empty($unit->base_unit_multiplier) ? $unit->base_unit_multiplier : 1;
+             }
+             $new_quantity = $this->num_uf($data['quantity']) * $multiplier;
+ 
+             $new_quantity_f = $this->num_f($new_quantity);
+             $old_qty = 0;
+             //update existing purchase line
+             if (isset($data['purchase_line_id'])) {
+                 $purchase_line = PurchaseLine::findOrFail($data['purchase_line_id']);
+                 $updated_purchase_line_ids[] = $purchase_line->id;
+                 $old_qty = $purchase_line->quantity;
+ 
+                 $this->updateProductStock($before_status, $transaction, $data['product_id'], $data['variation_id'], $new_quantity, $purchase_line->quantity, $currency_details);
+             } else {
+                 //create newly added purchase lines
+                 $purchase_line = new PurchaseLine();
+                 $purchase_line->product_id = $data['product_id'];
+                 $purchase_line->variation_id = $data['variation_id'];
+ 
+                 //Increase quantity only if status is received
+                 if ($transaction->status == 'received') {
+                     $this->updateProductQuantity($transaction->location_id, $data['product_id'], $data['variation_id'], $new_quantity_f, 0, $currency_details);
+                 }
+             }
+ 
+             $purchase_line->quantity = $new_quantity;
+             $purchase_line->pp_without_discount = ($this->num_uf($data['pp_without_discount'], $currency_details) * $exchange_rate) / $multiplier;
+             $purchase_line->discount_percent = $this->num_uf($data['discount_percent'], $currency_details);
+             $purchase_line->purchase_price = ($this->num_uf($data['purchase_price'], $currency_details) * $exchange_rate) / $multiplier;
+             $purchase_line->purchase_price_inc_tax = ($this->num_uf($data['purchase_price_inc_tax'], $currency_details) * $exchange_rate) / $multiplier;
+             $purchase_line->item_tax = ($this->num_uf($data['item_tax'], $currency_details) * $exchange_rate) / $multiplier;
+             $purchase_line->tax_id = $data['purchase_line_tax_id'];
+             $purchase_line->lot_number = ! empty($data['lot_number']) ? $data['lot_number'] : null;
+             $purchase_line->mfg_date = ! empty($data['mfg_date']) ? $this->uf_date($data['mfg_date']) : null;
+             $purchase_line->exp_date = ! empty($data['exp_date']) ? $this->uf_date($data['exp_date']) : null;
+             $purchase_line->sub_unit_id = ! empty($data['sub_unit_id']) ? $data['sub_unit_id'] : null;
+             $purchase_line->purchase_order_line_id = ! empty($data['purchase_order_line_id']) ? $data['purchase_order_line_id'] : null;
+             $purchase_line->purchase_requisition_line_id = ! empty($data['purchase_requisition_line_id']) && $transaction->type == 'purchase_order' ? $data['purchase_requisition_line_id'] : null;
+ 
+             if (! empty($data['secondary_unit_quantity'])) {
+                 $purchase_line->secondary_unit_quantity = $this->num_uf($data['secondary_unit_quantity']);
+             }
+ 
+             $updated_purchase_lines[] = $purchase_line;
+ 
+             //Edit product price
+             if ($enable_product_editing == 1 && $transaction->type == 'purchase' ) {
+                 if (!in_array($c_supplier, ["4", "5", "27", "28", "50"])) {
+                     if (isset($data['default_sell_price'])) {
+                         $variation_data['sell_price_inc_tax'] = ($this->num_uf($data['default_sell_price'], $currency_details)) / $multiplier;
+                     }
+                     $variation_data['pp_without_discount'] = ($this->num_uf($data['pp_without_discount'], $currency_details) * $exchange_rate) / $multiplier;
+                     $variation_data['variation_id'] = $purchase_line->variation_id;
+                     $variation_data['purchase_price'] = $purchase_line->purchase_price;
+     
+                     $this->updateProductFromPurchase($variation_data);
+                    }
+             }
+ 
+             if ($transaction->type == 'purchase_order') {
+                 //Update purchase requisition line quantity received
+                 $this->updatePurchaseOrderLine($purchase_line->purchase_requisition_line_id, $purchase_line->quantity, $old_qty);
+             }
+ 
+             //Update purchase order line quantity received
+             $this->updatePurchaseOrderLine($purchase_line->purchase_order_line_id, $purchase_line->quantity, $old_qty);
+         }
+ 
+         //unset deleted purchase lines
+         $delete_purchase_line_ids = [];
+         $delete_purchase_lines = null;
+         if (! empty($updated_purchase_line_ids)) {
+             $delete_purchase_lines = PurchaseLine::where('transaction_id', $transaction->id)
+                     ->whereNotIn('id', $updated_purchase_line_ids)
+                     ->get();
+ 
+             if ($delete_purchase_lines->count()) {
+                 foreach ($delete_purchase_lines as $delete_purchase_line) {
+                     $delete_purchase_line_ids[] = $delete_purchase_line->id;
+ 
+                     //decrease deleted only if previous status was received
+                     if ($before_status == 'received') {
+                         $this->decreaseProductQuantity(
+                             $delete_purchase_line->product_id,
+                             $delete_purchase_line->variation_id,
+                             $transaction->location_id,
+                             $delete_purchase_line->quantity
+                         );
+                     }
+ 
+                     //If purchase order line set decrease quntity
+                     if (! empty($delete_purchase_line->purchase_order_line_id)) {
+                         $this->updatePurchaseOrderLine($delete_purchase_line->purchase_order_line_id, 0, $delete_purchase_line->quantity);
+                     }
+ 
+                     //If purchase order line set decrease quntity
+                     if (! empty($delete_purchase_line->purchase_requisition_line_id)) {
+                         $this->updatePurchaseOrderLine($delete_purchase_line->purchase_requisition_line_id, 0, $delete_purchase_line->quantity);
+                     }
+                 }
+ 
+                 //unset if purchase order line from purchase lines if exists
+                 if ($transaction->type == 'purchase_order') {
+                     PurchaseLine::whereIn('purchase_order_line_id', $delete_purchase_line_ids)
+                         ->update(['purchase_order_line_id' => null]);
+                 }
+ 
+                 //Delete deleted purchase lines
+                 PurchaseLine::where('transaction_id', $transaction->id)
+                         ->whereIn('id', $delete_purchase_line_ids)
+                         ->delete();
+             }
+         }
+ 
+         //update purchase lines
+         if (! empty($updated_purchase_lines)) {
+             $transaction->purchase_lines()->saveMany($updated_purchase_lines);
+         }
+ 
+         return $delete_purchase_lines;
+     }
+     
     public function createOrUpdatePurchaseLines($transaction, $input_data, $currency_details, $enable_product_editing, $before_status = null)
     {
         $updated_purchase_lines = [];
@@ -1302,15 +1469,20 @@ class ProductUtil extends Util
         return $delete_purchase_lines;
     }
 
-    public function updatePurchaseOrderLine($purchase_order_line_id, $new_qty, $old_qty = 0)
-    {
-        $diff = $new_qty - $old_qty;
-        if (! empty($purchase_order_line_id) && ! empty($diff)) {
-            $purchase_order_line = PurchaseLine::find($purchase_order_line_id);
-            $purchase_order_line->po_quantity_purchased += ($diff);
+   public function updatePurchaseOrderLine($purchase_order_line_id, $new_qty, $old_qty = 0)
+{
+    $diff = $new_qty - $old_qty;
+
+    if (!empty($purchase_order_line_id) && !empty($diff)) {
+        $purchase_order_line = PurchaseLine::find($purchase_order_line_id);
+
+        if ($purchase_order_line) {
+            $purchase_order_line->po_quantity_purchased += $diff;
             $purchase_order_line->save();
-        }
+        } 
     }
+}
+
 
     /**
      * Updates product stock after adding or updating purchase
@@ -1362,6 +1534,7 @@ class ProductUtil extends Util
             return $item->id == $sub_unit_id;
         })->first();
 
+        // dd($sub_unit);
         if (! empty($sub_unit)) {
             $multiplier = $sub_unit->base_unit_multiplier;
             $purchase_line->quantity = $purchase_line->quantity / $multiplier;

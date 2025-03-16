@@ -17,7 +17,7 @@
 
 	@if($pos_settings['disable_pay_checkout'] == 0)
 		<tr>
-		    <td>@lang('sale.finalize'):</td>
+		    <td>Bayar:</td>
 		    <td>
 		    	@if(!empty($shortcuts["pos"]["pay_n_ckeckout"]))
 			    	{{ $shortcuts["pos"]["pay_n_ckeckout"] }}
@@ -26,6 +26,17 @@
 		</tr>
 	@endif
 
+	@if($pos_settings['disable_pay_checkout'] == 0)
+		<tr>
+		    <td>@lang('sale.finalize_payment'):</td>
+		    <td>
+		    	@if(!empty($shortcuts["pos"]["finalize_payment"]))
+			    	{{ $shortcuts["pos"]["finalize_payment"] }}
+			    @endif
+		    </td>
+		</tr>
+	@endif
+	
 	@if($pos_settings['disable_draft'] == 0)
 		<tr>
 		    <td>@lang('sale.draft'):</td>
@@ -46,7 +57,38 @@
 	    </td>
 	</tr>
 
-	@if($pos_settings['disable_discount'] == 0)
+
+
+	
+	<tr>
+	    <td>Qty Produk:</td>
+	    <td>
+	    	@if(!empty($shortcuts["pos"]["recent_product_quantity"]))
+		    	{{ $shortcuts["pos"]["recent_product_quantity"] }}
+		    @endif
+	    </td>
+	</tr>
+
+	<tr>
+	    <td>Cari Produk :</td>
+	    <td>
+	    	@if(!empty($shortcuts["pos"]["add_new_product"]))
+		    	{{ $shortcuts["pos"]["add_new_product"] }}
+		    @endif
+	    </td>
+	</tr>
+	
+	@if(isset($pos_settings['enable_weighing_scale']) && $pos_settings['enable_weighing_scale'] == 1)
+		<tr>
+		    <td>@lang('lang_v1.weighing_scale'):</td>
+		    <td>
+		    	@if(!empty($shortcuts["pos"]["weighing_scale"]))
+			    	{{ $shortcuts["pos"]["weighing_scale"] }}
+			    @endif
+		    </td>
+		</tr>
+	@endif
+		@if($pos_settings['disable_discount'] == 0)
 		<tr>
 		    <td>@lang('sale.edit_discount'):</td>
 		    <td>
@@ -79,44 +121,4 @@
 		</tr>
 	@endif
 
-	@if($pos_settings['disable_pay_checkout'] == 0)
-		<tr>
-		    <td>@lang('sale.finalize_payment'):</td>
-		    <td>
-		    	@if(!empty($shortcuts["pos"]["finalize_payment"]))
-			    	{{ $shortcuts["pos"]["finalize_payment"] }}
-			    @endif
-		    </td>
-		</tr>
-	@endif
-	
-	<tr>
-	    <td>@lang('lang_v1.recent_product_quantity'):</td>
-	    <td>
-	    	@if(!empty($shortcuts["pos"]["recent_product_quantity"]))
-		    	{{ $shortcuts["pos"]["recent_product_quantity"] }}
-		    @endif
-	    </td>
-	</tr>
-
-	<tr>
-	    <td>@lang('lang_v1.add_new_product'):</td>
-	    <td>
-	    	@if(!empty($shortcuts["pos"]["add_new_product"]))
-		    	{{ $shortcuts["pos"]["add_new_product"] }}
-		    @endif
-	    </td>
-	</tr>
-	
-	@if(isset($pos_settings['enable_weighing_scale']) && $pos_settings['enable_weighing_scale'] == 1)
-		<tr>
-		    <td>@lang('lang_v1.weighing_scale'):</td>
-		    <td>
-		    	@if(!empty($shortcuts["pos"]["weighing_scale"]))
-			    	{{ $shortcuts["pos"]["weighing_scale"] }}
-			    @endif
-		    </td>
-		</tr>
-	@endif
-	
 </table>

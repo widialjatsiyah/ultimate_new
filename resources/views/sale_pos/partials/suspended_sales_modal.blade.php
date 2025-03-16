@@ -3,7 +3,7 @@
 	<div class="modal-content">
 		<div class="modal-header">
 			<button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-			<h4 class="modal-title">@lang('lang_v1.suspended_sales')</h4>
+			<h4 class="modal-title">@lang('lang_v1.suspended_sales') </h4>
 		</div>
 		<div class="modal-body">
 			<div class="row">
@@ -37,16 +37,12 @@
 					              	<br>@lang('restaurant.service_staff'): {{$sale->service_staff->user_full_name}}
 					              @endif
 					            </div>
-								@if(auth()->user()->can('sell.update') || auth()->user()->can('direct_sell.update'))
 									<a href="{{action([\App\Http\Controllers\SellPosController::class, 'edit'], ['po' => $sale->id]).$subtype}}" class="small-box-footer bg-blue p-10">
 									@lang('sale.edit_sale') <i class="fa fa-arrow-circle-right"></i>
 									</a>
-								@endif
-								@if(auth()->user()->can('sell.delete') || auth()->user()->can('direct_sell.delete'))
 									<a href="{{action([\App\Http\Controllers\SellPosController::class, 'destroy'], ['po' => $sale->id])}}" class="small-box-footer delete-sale bg-red is_suspended">
 										@lang('messages.delete') <i class="fas fa-trash"></i>
 					            	</a>
-								@endif
 								@if(!auth()->user()->can('sell.update') && auth()->user()->can('edit_pos_payment'))
 									<a href="{{route('edit-pos-payment', ['po' => $sale->id])}}" 
 									class="small-box-footer bg-blue p-10">

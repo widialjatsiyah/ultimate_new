@@ -3,8 +3,9 @@
   <header class="main-header no-print">
     <a href="{{route('home')}}" class="logo">
       
-      <span >{{ Session::get('business.name') }} <i class="fa fa-circle text-success" id="online_indicator"></i></span> 
-
+      <!-- <span >{{ Session::get('business.name') }} <i class="fa fa-circle text-success" id="online_indicator"></i></span>  -->
+      <img src="{{asset('images/logo-panjang.png')}}" alt="Logo" width="150px">
+       
     </a>
 
     <!-- Header Navbar -->
@@ -125,7 +126,7 @@
                   <a href="{{action([\App\Http\Controllers\UserController::class, 'getProfile'])}}" class="btn btn-default btn-outline-primary">@lang('lang_v1.profile')</a>
                 </div>
                 <div class="pull-right">
-                  <a href="{{action([\App\Http\Controllers\Auth\LoginController::class, 'logout'])}}" class="btn btn-default btn-outline-primary">@lang('lang_v1.sign_out')</a>
+                  <a href="{{ url('logout/2') }}" class="btn btn-default btn-outline-primary">@lang('lang_v1.sign_out')</a>
                 </div>
               </li>
             </ul>

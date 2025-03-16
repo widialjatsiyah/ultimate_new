@@ -14,7 +14,7 @@
         </td>
         <td>
             <input type="number" class="form-control" min=1
-            name="products[{{$loop->index + $index}}][quantity]" value="@if(isset($product->quantity)){{$product->quantity}}@else{{1}}@endif">
+            name="products[{{$loop->index + $index}}][quantity]" value="1">
         </td>
         @if(request()->session()->get('business.enable_lot_number') == 1)
             <td>
@@ -30,10 +30,10 @@
         @endif
         <td>
             <input type="text" class="form-control label-date-picker"
-            name="products[{{$loop->index + $index}}][packing_date]" value="">
+            name="products[{{$loop->index + $index}}][packing_date]" value="<?=date('d/m/Y')?>">
         </td>
         <td>
-            {!! Form::select('products[' . $row_index . '][price_group_id]', $price_groups, null, ['class' => 'form-control', 'placeholder' => __('lang_v1.none')]); !!}
+            {!! Form::select('products[' . $row_index . '][price_group_id]', $price_groups, $key, ['class' => 'form-control', 'placeholder' => __('lang_v1.none')]); !!}
         </td>
     </tr>
 @empty

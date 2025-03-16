@@ -238,6 +238,7 @@
         	$tax_array = [];
       	@endphp
 		@foreach($purchase->purchase_lines as $purchase_line)
+	
 			<tr @if($loop->iteration % 2 !== 0) class="odd" @endif style="border:hidden;">
 				<td>
 					{{$loop->iteration}}
@@ -263,19 +264,21 @@
 					</td>
 				@endif
 				<td>
-					{{@format_quantity($purchase_line->quantity)}}
+				   <span class="display_currency" data-is_quantity="true" data-currency_symbol="false">{{ $purchase_line->quantity }}</span>
+               @if(!empty($purchase_line->sub_unit)) {{$purchase_line->sub_unit->short_name}} @else {{$purchase_line->product->unit->short_name}} @endif
+
+                @if(!empty($purchase_line->product->second_unit) && $purchase_line->secondary_unit_quantity != 0)
+                  
+                    <span class="display_currency" data-is_quantity="true" data-currency_symbol="false">{{ $purchase_line->secondary_unit_quantity }}</span> {{$purchase_line->product->second_unit->short_name}}
+                @endif
+
 				</td>
 				<td>
-					@format_currency($purchase_line->purchase_price)
+				    -
+					
 				</td>
 				<td>
-					@php 
-		              $total += ($purchase_line->quantity * $purchase_line->purchase_price);
-		              if (!empty($purchase_line->tax_id)) {
-		              	$tax_array[$purchase_line->tax_id][] = ($purchase_line->item_tax * $purchase_line->quantity);
-		              }
-		            @endphp
-		            @format_currency($purchase_line->quantity * $purchase_line->purchase_price)
+				    -
 				</td>
 			</tr>
 			@if(count($purchase->purchase_lines) < 6 && $is_empty_row_looped && $loop->last)
@@ -344,12 +347,11 @@
 		        	@endforeach
 		        @endif
 				
-				{{$invoice_layout->total_label}} : @format_currency($purchase->final_total)
 			</td>
 		</tr>
 		<tr>
 			<td colspan="6">
-				{!!ucfirst($total_in_words)!!}
+			
 			</td>
 		</tr>
 		<tr>

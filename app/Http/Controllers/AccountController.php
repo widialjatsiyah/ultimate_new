@@ -103,17 +103,29 @@ class AccountController extends Controller
             return DataTables::of($accounts)
                             ->addColumn(
                                 'action',
-                                '<button data-href="{{action(\'App\Http\Controllers\AccountController@edit\',[$id])}}" data-container=".account_model" class="btn btn-xs btn-primary btn-modal"><i class="glyphicon glyphicon-edit"></i> @lang("messages.edit")</button>
-                                <a href="{{action(\'App\Http\Controllers\AccountController@show\',[$id])}}" class="btn btn-warning btn-xs"><i class="fa fa-book"></i> @lang("account.account_book")</a>&nbsp;
-                                @if($is_closed == 0)
-                                <button data-href="{{action(\'App\Http\Controllers\AccountController@getFundTransfer\',[$id])}}" class="btn btn-xs btn-info btn-modal" data-container=".view_modal"><i class="fa fa-exchange"></i> @lang("account.fund_transfer")</button>
+                                '
+                                <div class="btn btn-group">
+                              
+                                <button data-href="{{action(\'App\Http\Controllers\AccountController@getFundTransfer\',[$id])}}" class="btn btn-xs btn-info btn-modal" data-container=".view_modal"><i class="fas fa-exchange-alt"></i> @lang("account.fund_transfer")</button>
 
-                                <button data-href="{{action(\'App\Http\Controllers\AccountController@getDeposit\',[$id])}}" class="btn btn-xs btn-success btn-modal" data-container=".view_modal"><i class="fas fa-money-bill-alt"></i> @lang("account.deposit")</button>
+                                <button data-href="{{action(\'App\Http\Controllers\AccountController@getDeposit\',[$id])}}" class="btn btn-xs btn-success btn-modal" data-container=".view_modal"><i class="fas fa-plus"></i> Penyesuaian</button>
 
                                 <button data-url="{{action(\'App\Http\Controllers\AccountController@close\',[$id])}}" class="btn btn-xs btn-danger close_account"><i class="fa fa-power-off"></i> @lang("messages.close")</button>
+                                </div>
+                                
+                                @if($is_closed == 0)
+                                
+                                <div class="btn btn-group" style="margin-top:-10px">
+                                  <button data-href="{{action(\'App\Http\Controllers\AccountController@edit\',[$id])}}" data-container=".account_model" class="btn btn-xs btn-primary btn-modal"><i class="glyphicon glyphicon-edit"></i> @lang("messages.edit")</button>
+                                <a href="{{action(\'App\Http\Controllers\AccountController@show\',[$id])}}" class="btn btn-warning btn-xs"><i class="fa fa-book"></i> Buku Kas</a>&nbsp;
+                                
+                                </div>
                                 @elseif($is_closed == 1)
                                     <button data-url="{{action(\'App\Http\Controllers\AccountController@activate\',[$id])}}" class="btn btn-xs btn-success activate_account"><i class="fa fa-power-off"></i> @lang("messages.activate")</button>
-                                @endif'
+                                @endif
+                                
+                                '
+                                
                             )
                             ->editColumn('name', function ($row) {
                                 if ($row->is_closed == 1) {
@@ -137,14 +149,11 @@ class AccountController extends Controller
                                 return $account_type;
                             })
                             ->editColumn('parent_account_type_name', function ($row) {
-                                $parent_account_type_name = empty($row->parent_account_type_name) ? $row->account_type_name : $row->parent_account_type_name;
-
+                                $parent_account_type_name = empty($row->parent_account_type_name) 
+                                    ? $row->account_type_name 
+                                    : '<b>'.$row->parent_account_type_name . '</b><br>' . $row->account_type_name;
+                            
                                 return $parent_account_type_name;
-                            })
-                            ->editColumn('account_type_name', function ($row) {
-                                $account_type_name = empty($row->parent_account_type_name) ? '' : $row->account_type_name;
-
-                                return $account_type_name;
                             })
                             ->editColumn('account_details', function ($row) {
                                 $html = '';
@@ -158,9 +167,10 @@ class AccountController extends Controller
 
                                 return $html;
                             })
+                            ->removeColumn('account_type_name')
                             ->removeColumn('id')
                             ->removeColumn('is_closed')
-                            ->rawColumns(['action', 'balance', 'name', 'account_details'])
+                            ->rawColumns(['action', 'balance', 'name', 'account_details','parent_account_type_name'])
                             ->make(true);
         }
 
@@ -1087,7 +1097,13 @@ class AccountController extends Controller
     {
         $details = '';
         if (! empty($row->sub_type)) {
-            $details = __('account.'.$row->sub_type);
+            if($row->sub_type=="deposit"){
+                $namaDana = "Penyesuaian";
+            }else{
+                $namaDana = __('account.'.$row->sub_type);
+            }
+            $details = $namaDana;
+            
             if (in_array($row->sub_type, ['fund_transfer', 'deposit']) && ! empty($row->transfer_transaction)) {
                 if ($row->type == 'credit') {
                     $details .= ' ( '.__('account.from').': '.$row->transfer_transaction->account->name.')';

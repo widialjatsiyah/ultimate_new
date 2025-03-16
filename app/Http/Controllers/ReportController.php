@@ -1003,12 +1003,12 @@ class ReportController extends Controller
             $registers = $this->transactionUtil->registerReport($business_id, $permitted_locations, $start_date, $end_date);
 
             return Datatables::of($registers)
-                ->editColumn('total_card_payment', function ($row) {
-                    return '<span data-orig-value="'.$row->total_card_payment.'" >'.$this->transactionUtil->num_f($row->total_card_payment, true).' ('.$row->total_card_slips.')</span>';
-                })
-                ->editColumn('total_cheque_payment', function ($row) {
-                    return '<span data-orig-value="'.$row->total_cheque_payment.'" >'.$this->transactionUtil->num_f($row->total_cheque_payment, true).' ('.$row->total_cheques.')</span>';
-                })
+                // ->editColumn('total_card_payment', function ($row) {
+                //     return '<span data-orig-value="'.$row->total_card_payment.'" >'.$this->transactionUtil->num_f($row->total_card_payment, true).' ('.$row->total_card_slips.')</span>';
+                // })
+                // ->editColumn('total_cheque_payment', function ($row) {
+                //     return '<span data-orig-value="'.$row->total_cheque_payment.'" >'.$this->transactionUtil->num_f($row->total_cheque_payment, true).' ('.$row->total_cheques.')</span>';
+                // })
                 ->editColumn('total_cash_payment', function ($row) {
                     return '<span data-orig-value="'.$row->total_cash_payment.'" >'.$this->transactionUtil->num_f($row->total_cash_payment, true).'</span>';
                 })
@@ -1027,21 +1027,21 @@ class ReportController extends Controller
                 ->editColumn('total_custom_pay_2', function ($row) {
                     return '<span data-orig-value="'.$row->total_custom_pay_2.'" >'.$this->transactionUtil->num_f($row->total_custom_pay_2, true).'</span>';
                 })
-                ->editColumn('total_custom_pay_3', function ($row) {
-                    return '<span data-orig-value="'.$row->total_custom_pay_3.'" >'.$this->transactionUtil->num_f($row->total_custom_pay_3, true).'</span>';
-                })
-                ->editColumn('total_custom_pay_4', function ($row) {
-                    return '<span data-orig-value="'.$row->total_custom_pay_4.'" >'.$this->transactionUtil->num_f($row->total_custom_pay_4, true).'</span>';
-                })
-                ->editColumn('total_custom_pay_5', function ($row) {
-                    return '<span data-orig-value="'.$row->total_custom_pay_5.'" >'.$this->transactionUtil->num_f($row->total_custom_pay_5, true).'</span>';
-                })
-                ->editColumn('total_custom_pay_6', function ($row) {
-                    return '<span data-orig-value="'.$row->total_custom_pay_6.'" >'.$this->transactionUtil->num_f($row->total_custom_pay_6, true).'</span>';
-                })
-                ->editColumn('total_custom_pay_7', function ($row) {
-                    return '<span data-orig-value="'.$row->total_custom_pay_7.'" >'.$this->transactionUtil->num_f($row->total_custom_pay_7, true).'</span>';
-                })
+                // ->editColumn('total_custom_pay_3', function ($row) {
+                //     return '<span data-orig-value="'.$row->total_custom_pay_3.'" >'.$this->transactionUtil->num_f($row->total_custom_pay_3, true).'</span>';
+                // })
+                // ->editColumn('total_custom_pay_4', function ($row) {
+                //     return '<span data-orig-value="'.$row->total_custom_pay_4.'" >'.$this->transactionUtil->num_f($row->total_custom_pay_4, true).'</span>';
+                // })
+                // ->editColumn('total_custom_pay_5', function ($row) {
+                //     return '<span data-orig-value="'.$row->total_custom_pay_5.'" >'.$this->transactionUtil->num_f($row->total_custom_pay_5, true).'</span>';
+                // })
+                // ->editColumn('total_custom_pay_6', function ($row) {
+                //     return '<span data-orig-value="'.$row->total_custom_pay_6.'" >'.$this->transactionUtil->num_f($row->total_custom_pay_6, true).'</span>';
+                // })
+                // ->editColumn('total_custom_pay_7', function ($row) {
+                //     return '<span data-orig-value="'.$row->total_custom_pay_7.'" >'.$this->transactionUtil->num_f$row->total_custom_pay_7, true, true).'</span>';
+                // })
                 ->editColumn('closed_at', function ($row) {
                     if ($row->status == 'close') {
                         return $this->productUtil->format_date($row->closed_at, true);
@@ -1057,13 +1057,23 @@ class ReportController extends Controller
 
                     return '<span data-orig-value="'.$total.'" >'.$this->transactionUtil->num_f($total, true).'</span>';
                 })
+                ->editColumn('closing_amount', function ($row) {
+                    return '<span data-orig-value="'.$row->closing_amount.'" >'.$this->transactionUtil->num_f($row->closing_amount,true).'</span>';
+                })
+                 ->addColumn('selisih', function ($row) {
+                    $total = $row->total_cash_payment;
+                    $closing_am = $row->closing_amount;
+                    $selisih =  $closing_am -  $total;
+                    return '<span data-orig-value="'.$selisih.'" >'.$this->transactionUtil->num_f($selisih, true).'</span>';
+                })
                 ->addColumn('action', '<button type="button" data-href="{{action(\'App\Http\Controllers\CashRegisterController@show\', [$id])}}" class="btn btn-xs btn-info btn-modal" 
                     data-container=".view_register"><i class="fas fa-eye" aria-hidden="true"></i> @lang("messages.view")</button> @if($status != "close" && auth()->user()->can("close_cash_register"))<button type="button" data-href="{{action(\'App\Http\Controllers\CashRegisterController@getCloseRegister\', [$id])}}" class="btn btn-xs btn-danger btn-modal" 
                         data-container=".view_register"><i class="fas fa-window-close"></i> @lang("messages.close")</button> @endif')
                 ->filterColumn('user_name', function ($query, $keyword) {
                     $query->whereRaw("CONCAT(COALESCE(surname, ''), ' ', COALESCE(first_name, ''), ' ', COALESCE(last_name, ''), '<br>', COALESCE(u.email, '')) like ?", ["%{$keyword}%"]);
                 })
-                ->rawColumns(['action', 'user_name', 'total_card_payment', 'total_cheque_payment', 'total_cash_payment', 'total_bank_transfer_payment', 'total_other_payment', 'total_advance_payment', 'total_custom_pay_1', 'total_custom_pay_2', 'total_custom_pay_3', 'total_custom_pay_4', 'total_custom_pay_5', 'total_custom_pay_6', 'total_custom_pay_7', 'total'])
+                // ->rawColumns(['action', 'user_name', 'total_card_payment', 'total_cheque_payment', 'total_cash_payment', 'total_bank_transfer_payment', 'total_other_payment', 'total_advance_payment', 'total_custom_pay_1', 'total_custom_pay_2', 'total_custom_pay_3', 'total_custom_pay_4', 'total_custom_pay_5', 'total_custom_pay_6', 'total_custom_pay_7', 'total'])
+                 ->rawColumns(['action', 'user_name',  'total_cash_payment', 'total_bank_transfer_payment', 'total_other_payment', 'total_advance_payment', 'total_custom_pay_1', 'total_custom_pay_2', 'total', 'closing_amount','selisih'])
                 ->make(true);
         }
 
@@ -1791,6 +1801,12 @@ class ReportController extends Controller
             if (! empty($brand_id)) {
                 $query->where('p.brand_id', $brand_id);
             }
+            
+            
+            $product_custom_field2_filter = $request->get('product_custom_field2', null);
+            if (! empty($product_custom_field2_filter)) {
+                $query->where('p.product_custom_field2', $product_custom_field2_filter);
+            }
 
             return Datatables::of($query)
                 ->editColumn('product_name', function ($row) {
@@ -1865,10 +1881,12 @@ class ReportController extends Controller
         $categories = Category::forDropdown($business_id, 'product');
         $brands = Brands::forDropdown($business_id);
         $customer_group = CustomerGroup::forDropdown($business_id, false, true);
+        
+        $suppliers = Contact::suppliersDropdown($business_id, false);
 
         return view('report.product_sell_report')
             ->with(compact('business_locations', 'customers', 'categories', 'brands',
-                'customer_group', 'product_custom_field1', 'product_custom_field2'));
+                'customer_group', 'product_custom_field1', 'product_custom_field2','suppliers'));
     }
 
     /**
@@ -2640,6 +2658,7 @@ class ReportController extends Controller
         $business_id = $request->session()->get('user.business_id');
         $location_id = $request->get('location_id', null);
         $group_by = $request->get('group_by', null);
+        $product_custom_field2 = $request->get('product_custom_field2', null);
 
         $vld_str = '';
         if (! empty($location_id)) {
@@ -2715,6 +2734,12 @@ class ReportController extends Controller
             $brand_id = $request->get('brand_id', null);
             if (! empty($brand_id)) {
                 $query->where('p.brand_id', $brand_id);
+            }
+            
+            
+            $product_custom_field2 = $request->get('product_custom_field2', null);
+            if (! empty($product_custom_field2)) {
+                $query->where('p.product_custom_field2', $product_custom_field2);
             }
 
             return Datatables::of($query)

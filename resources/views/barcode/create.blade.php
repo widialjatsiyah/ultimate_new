@@ -47,7 +47,7 @@
         </div>
         <div class="col-sm-6">
           <div class="form-group">
-             {!! Form::label('top_margin', __('barcode.top_margin') . ' ('. __('barcode.in_in') . '):*') !!}
+             {!! Form::label('top_margin', __('barcode.top_margin') . ' ('. __('cm') . '):*') !!}
             <div class="input-group">
               <span class="input-group-addon">
                 <span class="glyphicon glyphicon-arrow-up" aria-hidden="true"></span>
@@ -59,7 +59,7 @@
         </div>
         <div class="col-sm-6">
           <div class="form-group">
-            {!! Form::label('left_margin', __('barcode.left_margin') . ' ('. __('barcode.in_in') . '):*') !!}
+            {!! Form::label('left_margin', __('barcode.left_margin') . ' ('. __('cm') . '):*') !!}
             <div class="input-group">
               <span class="input-group-addon">
                 <span class="glyphicon glyphicon-arrow-left" aria-hidden="true"></span>
@@ -72,7 +72,7 @@
         <div class="clearfix"></div>
         <div class="col-sm-6">
           <div class="form-group">
-            {!! Form::label('width', __('barcode.width') . ' ('. __('barcode.in_in') . '):*') !!}
+            {!! Form::label('width', __('barcode.width') . ' ('. __('cm') . '):*') !!}
             <div class="input-group">
               <span class="input-group-addon">
                 <i class="fa fa-text-width" aria-hidden="true"></i>
@@ -84,7 +84,7 @@
         </div>
         <div class="col-sm-6">
           <div class="form-group">
-            {!! Form::label('height', __('barcode.height') . ' ('. __('barcode.in_in') . '):*') !!}
+            {!! Form::label('height', __('barcode.height') . ' ('. __('cm') . '):*') !!}
             <div class="input-group">
               <span class="input-group-addon">
                 <i class="fa fa-text-height" aria-hidden="true"></i>
@@ -97,7 +97,7 @@
         <div class="clearfix"></div>
         <div class="col-sm-6">
           <div class="form-group">
-            {!! Form::label('paper_width', __('barcode.paper_width') . ' ('. __('barcode.in_in') . '):*') !!}
+            {!! Form::label('paper_width', __('barcode.paper_width') . ' ('. __('cm') . '):*') !!}
             <div class="input-group">
               <span class="input-group-addon">
                 <i class="fa fa-text-width" aria-hidden="true"></i>
@@ -109,7 +109,7 @@
         </div>
         <div class="col-sm-6 paper_height_div">
           <div class="form-group">
-            {!! Form::label('paper_height', __('barcode.paper_height') . ' ('. __('barcode.in_in') . '):*') !!}
+            {!! Form::label('paper_height', __('barcode.paper_height') . ' ('. __('cm') . '):*') !!}
             <div class="input-group">
               <span class="input-group-addon">
                 <i class="fa fa-text-height" aria-hidden="true"></i>
@@ -134,7 +134,7 @@
         <div class="clearfix"></div>
         <div class="col-sm-6">
           <div class="form-group">
-            {!! Form::label('row_distance', __('barcode.row_distance') . ' ('. __('barcode.in_in') . '):*') !!}
+            {!! Form::label('row_distance', __('barcode.row_distance') . ' ('. __('cm') . '):*') !!}
             <div class="input-group">
               <span class="input-group-addon">
                 <span class="glyphicon glyphicon-resize-vertical" aria-hidden="true"></span>
@@ -146,7 +146,7 @@
         </div>
         <div class="col-sm-6">
           <div class="form-group">
-            {!! Form::label('col_distance', __('barcode.col_distance') . ' ('. __('barcode.in_in') . '):*') !!}
+            {!! Form::label('col_distance', __('barcode.col_distance') . ' ('. __('cm') . '):*') !!}
              <div class="input-group">
               <span class="input-group-addon">
                 <span class="glyphicon glyphicon-resize-horizontal" aria-hidden="true"></span>

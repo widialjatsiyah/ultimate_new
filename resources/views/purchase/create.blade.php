@@ -155,10 +155,11 @@
 				}
 			@endphp
 
-			<div class="col-md-4">
+			<div class="col-md-4 hide">
 		        <div class="form-group">
 		            {!! Form::label('custom_field_1', $label_1 ) !!}
-		            {!! Form::text('custom_field_1', null, ['class' => 'form-control','placeholder' => $custom_field_1_label, 'required' => $is_custom_field_1_required]); !!}
+					
+		            {!! Form::text('custom_field_1', 1, ['class' => 'form-control','placeholder' => $custom_field_1_label, 'required' => $is_custom_field_1_required]); !!}
 		        </div>
 		    </div>
 		@endif
@@ -170,9 +171,10 @@
 				}
 			@endphp
 
-			<div class="col-md-4">
+			<div class="col-md-4 hide">
 		        <div class="form-group">
 		            {!! Form::label('custom_field_2', $label_2 ) !!}
+					
 		            {!! Form::text('custom_field_2', null, ['class' => 'form-control','placeholder' => $custom_field_2_label, 'required' => $is_custom_field_2_required]); !!}
 		        </div>
 		    </div>
@@ -216,6 +218,13 @@
 					{!! Form::select('purchase_order_ids[]', [], null, ['class' => 'form-control select2', 'multiple', 'id' => 'purchase_order_ids']); !!}
 				</div>
 			</div>
+		
+			<div class="col-sm-3">
+				<div class="form-group">
+					{!! Form::label('sells_ids', 'Faktur Penjualan :') !!}
+					{!! Form::select('sells_ids[]', [] , null, ['class' => 'form-control select2', 'multiple', 'id' => 'sells_ids']); !!}
+				</div>
+			</div>
 		</div>
 		@endif
 	@endcomponent
@@ -253,7 +262,7 @@
 				<div class="table-responsive">
 					<table class="table table-condensed table-bordered table-th-green text-center table-striped" id="purchase_entry_table">
 						<thead>
-							<tr>
+							<tr class="bg-green">
 								<th>#</th>
 								<th>@lang( 'product.product_name' )</th>
 								<th>@lang( 'purchase.purchase_quantity' )</th>
@@ -584,7 +593,7 @@
 @endsection
 
 @section('javascript')
-	<script src="{{ asset('js/purchase.js?v=' . $asset_v) }}"></script>
+	<script src="{{ asset('js/purchase.js?v=' . $asset_v+2) }}"></script>
 	<script src="{{ asset('js/product.js?v=' . $asset_v) }}"></script>
 	<script type="text/javascript">
 		$(document).ready( function(){

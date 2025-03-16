@@ -116,7 +116,7 @@
 					</table>
 				</div>
 			</div>
-			<div class="row">
+			<div class="row hide">
 				@php
 				$discount_type = !empty($sell->return_parent->discount_type) ? $sell->return_parent->discount_type : $sell->discount_type;
 				$discount_amount = !empty($sell->return_parent->discount_amount) ? $sell->return_parent->discount_amount : $sell->discount_amount;

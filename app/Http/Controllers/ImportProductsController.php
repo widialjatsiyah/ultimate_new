@@ -315,7 +315,10 @@ class ImportProductsController extends Controller
                         $is_exist = Product::where('sku', $product_array['sku'])
                                         ->where('business_id', $business_id)
                                         ->exists();
+                        
                         if ($is_exist) {
+                             
+                         
                             $is_valid = false;
                             $error_msg = "$sku SKU already exist in row no. $row_no";
                             break;

@@ -233,3 +233,18 @@
 		</tr>
 	</tbody>
 </table>
+
+
+<style type="text/css">
+body {
+	color: #000000;
+}
+@media print {
+	
+	* {
+		font-family: "Courier New"; 
+    	word-break: break-all;
+    	line-height : 95%;
+		font-weight: bolder;
+	}
+</style>

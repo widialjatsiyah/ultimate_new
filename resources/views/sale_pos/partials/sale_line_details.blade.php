@@ -65,7 +65,7 @@
                 @if(!empty($for_ledger))
                     {{@format_quantity($sell_line->quantity)}}
                 @else
-                    <span class="display_currency" data-currency_symbol="false" data-is_quantity="true">{{ $sell_line->quantity }}</span> 
+                    <span class="display_currency" data-currency_symbol="false" data-is_quantity="true">{{ $sell_line->quantity/$sell_line->konversi }}</span> 
                 @endif
                     @if(!empty($sell_line->sub_unit)) {{$sell_line->sub_unit->short_name}} @else {{$sell_line->product->unit->short_name}} @endif
 
@@ -88,7 +88,7 @@
                 @if(!empty($for_ledger))
                     @format_currency($sell_line->unit_price_before_discount)
                 @else
-                    <span class="display_currency" data-currency_symbol="true">{{ $sell_line->unit_price_before_discount }}</span>
+                    <span class="display_currency" data-currency_symbol="true">{{ ($sell_line->quantity!=1&&$sell_line->sub_unit!='')?$sell_line->harga_satuan:$sell_line->unit_price_before_discount }}</span>
                 @endif
             </td>
             <td>
@@ -113,7 +113,7 @@
                 @if(!empty($for_ledger))
                     @format_currency($sell_line->unit_price_inc_tax)
                 @else
-                    <span class="display_currency" data-currency_symbol="true">{{ $sell_line->unit_price_inc_tax }}</span>
+                    <span class="display_currency" data-currency_symbol="true">{{ ($sell_line->quantity!=1&&$sell_line->sub_unit!='')?$sell_line->harga_satuan:$sell_line->unit_price_before_discount }}</span>
                 @endif
             </td>
             <td>

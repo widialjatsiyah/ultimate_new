@@ -20,21 +20,24 @@
     <head>
         <meta charset="utf-8">
         <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        
         <!-- Tell the browser to be responsive to screen width -->
         <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
 
         <!-- CSRF Token -->
         <meta name="csrf-token" content="{{ csrf_token() }}">
+        
+		<link rel="shortcut icon" href="{{ asset('/images/logo.jpg') }}" type="image/ico">   
 
         <title>@yield('title') - {{ Session::get('business.name') }}</title>
        
-        <script src="" href="{{ asset('bootstrap5/js/bootstrap.min.js?v='.$asset_v) }}"></script>
+        <!-- <script src="{{ asset('bootstrap5/js/bootstrap.min.js?v='.$asset_v) }}"></script> -->
         @include('layouts.partials.css')
 
         @yield('css')
     </head>
 
-    <body class="@if($pos_layout) hold-transition lockscreen @else hold-transition skin-@if(!empty(session('business.theme_color'))){{session('business.theme_color')}}@else{{'blue-light'}}@endif sidebar-mini @endif">
+    <body class="@if($pos_layout) hold-transition lockscreen @else hold-transition skin-@if(!empty(session('business.theme_color'))){{session('business.theme_color')}}@else{{'blue-light'}}@endif sidebar @endif">
         <div class="wrapper thetop">
             <script type="text/javascript">
                 if(localStorage.getItem("upos_sidebar_collapse") == 'true'){
@@ -44,6 +47,7 @@
             </script>
             @if(!$pos_layout)
                 @include('layouts.partials.header')
+                
                 @include('layouts.partials.sidebar')
             @else
                 @include('layouts.partials.header-pos')

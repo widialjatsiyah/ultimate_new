@@ -46,17 +46,37 @@ class PurchaseOrderController extends Controller
 
         $this->purchaseOrderStatuses = [
             'ordered' => [
-                'label' => __('lang_v1.ordered'),
+                'label' => "Dipesan . <br> . Menunggu Persetujuan",
                 'class' => 'bg-info',
             ],
             'partial' => [
                 'label' => __('lang_v1.partial'),
                 'class' => 'bg-yellow',
             ],
+            'decline' => [
+                'label' => "Ditolak",
+                'class' => 'bg-red',
+            ],
+            'accepted' => [
+                'label' => "Disetujui",
+                'class' => 'bg-green',
+            ],
             'completed' => [
                 'label' => __('restaurant.completed'),
                 'class' => 'bg-green',
             ],
+        ];
+        
+        
+        $this->purchaseOrderStatusesUpdate = [
+            'ordered' => [
+                'label' => "Dipesan / Menunggu Persetujuan",
+                'class' => 'bg-info',
+            ],
+            'partial' => [
+                'label' => __('lang_v1.partial'),
+                'class' => 'bg-yellow',
+            ]
         ];
 
         $this->shipping_status_colors = [
@@ -231,9 +251,12 @@ class PurchaseOrderController extends Controller
         $business_locations = BusinessLocation::forDropdown($business_id);
         $suppliers = Contact::suppliersDropdown($business_id, false);
         $purchaseOrderStatuses = [];
-        foreach ($this->purchaseOrderStatuses as $key => $value) {
+        foreach ($this->purchaseOrderStatusesUpdate as $key => $value) {
             $purchaseOrderStatuses[$key] = $value['label'];
         }
+        
+        // var_dump($purchaseOrderStatuses);
+        // die();
 
         return view('purchase_order.index')->with(compact('business_locations', 'suppliers', 'purchaseOrderStatuses', 'shipping_statuses'));
     }
@@ -783,12 +806,27 @@ class PurchaseOrderController extends Controller
 
         $purchase_orders = Transaction::where('business_id', $business_id)
                         ->where('type', 'purchase_order')
-                        ->whereIn('status', ['partial', 'ordered'])
+                        ->whereIn('status', [ 'accepted'])
                         ->where('contact_id', $contact_id)
                         ->select('ref_no as text', 'id')
                         ->get();
 
         return $purchase_orders;
+    }
+    
+    public function getSellsOrders()
+    {
+        $business_id = request()->session()->get('user.business_id');
+
+        $sells_ids = Transaction::where('business_id', $business_id)
+                        ->where('type', 'sell')
+                        ->where('contact_id', '!=', 1)
+                        ->where('transaction_date', '>=', \Carbon\Carbon::now()->subDays(7))
+                        ->whereIn('status', [ 'final'])
+                        ->select('invoice_no as text', 'id')
+                        ->get();
+
+        return $sells_ids;
     }
 
     /**
@@ -819,6 +857,13 @@ class PurchaseOrderController extends Controller
                         'payment_lines'
                     )
                     ->first();
+                    
+                     foreach ($purchase->purchase_lines as $key => $value) {
+            if (! empty($value->sub_unit_id)) {
+                $formated_purchase_line = $this->productUtil->changePurchaseLineUnit($value, $business_id);
+                $purchase->purchase_lines[$key] = $formated_purchase_line;
+            }
+        }
 
         $location_details = BusinessLocation::find($purchase->location_id);
         $invoice_layout = $this->businessUtil->invoiceLayout($business_id, $location_details->invoice_layout_id);
@@ -832,6 +877,9 @@ class PurchaseOrderController extends Controller
         $custom_labels = json_decode(session('business.custom_labels'), true);
 
         $last_purchase = Transaction::where('purchase_order_ids', 'like', '%"'.$purchase->id.'"%')->orderBy('transaction_date', 'desc')->first();
+        
+        // var_dump($purchase->purchase_lines);
+        // die();
         //Generate pdf
         $body = view('purchase_order.receipts.download_pdf')
                     ->with(compact('purchase', 'invoice_layout', 'location_details', 'logo', 'total_in_words', 'custom_labels', 'taxes', 'last_purchase'))
@@ -876,7 +924,7 @@ class PurchaseOrderController extends Controller
                                 ->findOrFail($id);
 
             $status = $transaction->status;
-            $statuses = $this->purchaseOrderStatuses;
+            $statuses = $this->purchaseOrderStatusesUpdate;
 
             return view('purchase_order.edit_status_modal')
                 ->with(compact('id', 'status', 'statuses'));

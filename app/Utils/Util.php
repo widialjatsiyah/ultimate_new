@@ -186,6 +186,57 @@ class Util
 
         return $payment_types;
     }
+    
+    
+    public function payment_types_filter($location = null, $show_advance = false, $business_id = null)
+    {
+        if (! empty($location)) {
+            $location = is_object($location) ? $location : BusinessLocation::find($location);
+
+            //Get custom label from business settings
+            $custom_labels = Business::find($location->business_id)->custom_labels;
+            $custom_labels = json_decode($custom_labels, true);
+        } else {
+            if (! empty($business_id)) {
+                $custom_labels = Business::find($business_id)->custom_labels;
+                $custom_labels = json_decode($custom_labels, true);
+            } else {
+                $custom_labels = [];
+            }
+        }
+
+        $payment_types = ['cash' => __('lang_v1.cash'), 'bank_transfer' => __('lang_v1.bank_transfer'), 'other' => __('lang_v1.other')];
+
+        $payment_types['custom_pay_1'] = ! empty($custom_labels['payments']['custom_pay_1']) ? $custom_labels['payments']['custom_pay_1'] : __('lang_v1.custom_payment', ['number' => 1]);
+        $payment_types['custom_pay_2'] = ! empty($custom_labels['payments']['custom_pay_2']) ? $custom_labels['payments']['custom_pay_2'] : __('lang_v1.custom_payment', ['number' => 2]);
+        $payment_types['custom_pay_3'] = ! empty($custom_labels['payments']['custom_pay_3']) ? $custom_labels['payments']['custom_pay_3'] : __('lang_v1.custom_payment', ['number' => 3]);
+        $payment_types['custom_pay_4'] = ! empty($custom_labels['payments']['custom_pay_4']) ? $custom_labels['payments']['custom_pay_4'] : __('lang_v1.custom_payment', ['number' => 4]);
+        $payment_types['custom_pay_5'] = ! empty($custom_labels['payments']['custom_pay_5']) ? $custom_labels['payments']['custom_pay_5'] : __('lang_v1.custom_payment', ['number' => 5]);
+        $payment_types['custom_pay_6'] = ! empty($custom_labels['payments']['custom_pay_6']) ? $custom_labels['payments']['custom_pay_6'] : __('lang_v1.custom_payment', ['number' => 6]);
+        $payment_types['custom_pay_7'] = ! empty($custom_labels['payments']['custom_pay_7']) ? $custom_labels['payments']['custom_pay_7'] : __('lang_v1.custom_payment', ['number' => 7]);
+
+        //Unset payment types if not enabled in business location
+        if (! empty($location)) {
+            $location_account_settings = ! empty($location->default_payment_accounts) ? json_decode($location->default_payment_accounts, true) : [];
+            $enabled_accounts = [];
+            foreach ($location_account_settings as $key => $value) {
+                if (! empty($value['is_enabled'])) {
+                    $enabled_accounts[] = $key;
+                }
+            }
+            foreach ($payment_types as $key => $value) {
+                if (! in_array($key, $enabled_accounts)) {
+                    unset($payment_types[$key]);
+                }
+            }
+        }
+
+        if ($show_advance) {
+            $payment_types = ['advance' => __('lang_v1.advance')] + $payment_types;
+        }
+
+        return $payment_types;
+    }
 
     /**
      * Returns the list of modules enabled
@@ -554,6 +605,57 @@ class Util
      * @param  int  $product_id = null
      * @return array
      */
+
+    //  MASTER SATUAN
+     public function getSatuanProduk($business_id, $price_group, $product_id = null)
+    {
+        
+        $results = DB::table('variation_group_prices as vgp')
+                ->leftJoin('variations as v', 'vgp.variation_id', '=', 'v.id')
+                ->leftJoin('products as p', 'p.id', '=', 'v.product_id')
+                ->leftJoin('units as u', 'vgp.unit_id', '=', 'u.id')
+                ->select(
+                    'u.actual_name',
+                    'u.short_name',
+                    'vgp.*',
+                    'v.product_id',
+                    'v.sub_sku',
+                    'v.default_sell_price',
+                    'p.name',
+                    'p.unit_id as unit_id_def',
+                    'u.allow_decimal'
+                )
+                ->where('vgp.price_group_id', $price_group)
+                ->where('v.product_id', $product_id)  // Adding the condition here
+                ->get();
+
+       
+
+                // dd($results);
+        $sub_units = [];
+
+        if (count($results) > 0) {
+            foreach ($results as $unit) {
+                $is_main = ($unit->unit_id==$unit->unit_id_def)?'1':'0';
+                //Check if subunit is related to the product or not.
+                    $sub_units[$unit->unit_id] = [
+                        'name' => $unit->actual_name,
+                        'multiplier' => $unit->konversi,
+                        'allow_decimal' => $unit->allow_decimal,
+                        'harga' => $unit->price_inc_tax,
+                        'is_main' =>  ($unit->is_main==1)?$unit->is_main:$is_main,
+                    ];
+            }
+        }
+
+        // dd($sub_units);
+
+        return $sub_units;
+    }
+
+    // END MASTER SATUAN
+
+
     public function getSubUnits($business_id, $unit_id, $return_main_unit_if_empty = false, $product_id = null)
     {
         $unit = Unit::where('business_id', $business_id)

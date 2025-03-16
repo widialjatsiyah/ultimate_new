@@ -34,9 +34,8 @@
                 </div>
             @endslot
         @endcan
-        @can('purchase.view')
             @include('purchase_return.partials.purchase_return_list')
-        @endcan
+       
     @endcomponent
 
     <div class="modal fade payment_modal" tabindex="-1" role="dialog" 

@@ -3,7 +3,7 @@
 namespace App\Charts;
 
 use ConsoleTVs\Charts\Classes\Highcharts\Chart;
-// use ConsoleTVs\Charts\Classes\Chartjs\Chart;
+// use ConsoleTVs\Charts\Classes\C3\Chart;
 
 class CommonChart extends Chart
 {

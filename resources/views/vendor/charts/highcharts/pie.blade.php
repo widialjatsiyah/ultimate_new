@@ -1,4 +1,5 @@
 <script type="text/javascript">
+  
     $(function () {
         var {{ $model->id }} = new Highcharts.Chart({
             colors: [
@@ -8,10 +9,10 @@
             ],
             chart: {
                 renderTo: "{{ $model->id }}",
-                @include('charts::_partials.dimension.js2')
-                plotBackgroundColor: null,
+                @include('charts::_partials.dimension.js2'),
+                plotBackgroundColor: true,
                 plotBorderWidth: null,
-                plotShadow: false,
+                plotShadow: true,
                 type: 'pie'
             },
             @if($model->title)
@@ -35,7 +36,7 @@
                         enabled: true,
                         format: '<b>{point.name}</strong>: {point.y} ({point.percentage:.1f}%)',
                         style: {
-                            color: (Highcharts.theme && Highcharts.theme.contrastTextColor) || 'black'
+                            color: 'blue'
                         }
                     }
                 }

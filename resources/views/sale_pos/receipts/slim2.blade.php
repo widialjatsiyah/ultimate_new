@@ -1,4 +1,6 @@
 <!-- business information here -->
+
+
 <!DOCTYPE html>
 <html lang="en">
     <head>
@@ -9,7 +11,7 @@
         <title>Receipt-{{$receipt_details->invoice_no}}</title>
     </head>
     <body>
-        <div class="ticket">
+        <div class="ticket" >
 			@if(empty($receipt_details->letter_head))
 				@if(!empty($receipt_details->logo))
 					<div class="text-box centered">
@@ -229,19 +231,16 @@
 			@endif
 
 	        <!-- customer info -->
-	        <div class="textbox-info">
-	        	<p style="vertical-align: top;"><strong>
-	        		{{$receipt_details->customer_label ?? ''}}
-	        	</strong></p>
-
-	        	<p>
-	        		@if(!empty($receipt_details->customer_info))
-	        			<div class="bw">
-						{!! $receipt_details->customer_info !!}
-						</div>
+	        
+	        	<div class="textbox-info mb-5">
+					<p class="f-left">
+							@if(!empty($receipt_details->customer_info))
+	        			{!! $receipt_details->customer_info !!}
+					
 					@endif
-	        	</p>
-	        </div>
+					</p>
+				</div>
+				
 			
 			@if(!empty($receipt_details->client_id_label))
 				<div class="textbox-info">
@@ -354,15 +353,17 @@
 					</p>
 				</div>
 			@endif
-			<div class="bb-lg mt-15 mb-10"></div>
-            <table style="padding-top: 5px !important" class="border-bottom width-100 table-f-12 mb-10">
+		
+			<div class="border-top textbox-info">
+			<!--<div class="bb-lg mt-1 mb-3"></div>-->
+            <table style="padding-top: 0px !important; border:none;" class=" width-100 table-f-12 mb-0">
                 <tbody>
                 	@forelse($receipt_details->lines as $line)
 	                    <tr class="bb-lg">
 	                        <td class="description">
 	                        	<div style="display:flex; width: 100%;">
-	                        		<p class="m-0 mt-5" style="white-space: nowrap;">#{{$loop->iteration}}.&nbsp;</p>
-	                        		<p class="text-left m-0 mt-5 pull-left">{{$line['name']}}  
+	                        		<p class="m-0 mt-1" style="white-space: nowrap;">#{{$loop->iteration}}.&nbsp;</p>
+	                        		<p class="text-left m-0 mt-1 pull-left">{{$line['name']}}  
 			                        	@if(!empty($line['sub_sku'])), {{$line['sub_sku']}} @endif @if(!empty($line['brand'])), {{$line['brand']}} @endif @if(!empty($line['cat_code'])), {{$line['cat_code']}}@endif
 			                        	@if(!empty($line['product_custom_fields'])), {{$line['product_custom_fields']}} @endif
 			                        	@if(!empty($line['product_description']))
@@ -409,9 +410,9 @@
 	                        	</div>
 	                        	<div style="display:flex; width: 100%;">
 	                        		<p class="text-left width-60 quantity m-0 bw" style="direction: ltr;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-	                        			{{$line['quantity']}} 
+	                        			{{$line['quantity']}} {{$line['units']}} 
 	                        			@if(empty($receipt_details->hide_price))
-	                        			x {{$line['unit_price_before_discount']}}
+	                        			x {{ ($line['konversi']!=1 && $line['sub_unit']!='')?$line['harga_satuan']: $line['unit_price_before_discount']}}
 	                        			
 	                        			@if(!empty($line['total_line_discount']) && $line['total_line_discount'] != 0)
 	                        				- {{$line['total_line_discount']}}
@@ -603,14 +604,14 @@
 			@if(!empty($receipt_details->payments))
 				@foreach($receipt_details->payments as $payment)
 					<div class="flex-box">
-						<p class="width-50 text-left">{{$payment['method']}} ({{$payment['date']}}) </p>
+						<p class="width-50 text-left">{{$payment['method']}} </p>
 						<p class="width-50 text-right">{{$payment['amount']}}</p>
 					</div>
 				@endforeach
 			@endif
             <!-- Total Paid-->
 				@if(!empty($receipt_details->total_paid))
-					<div class="flex-box">
+					<div class="flex-box hide">
 						<p class="width-50 text-left">
 							{!! $receipt_details->total_paid_label !!}
 						</p>
@@ -696,23 +697,26 @@ body {
 	color: #000000;
 }
 @media print {
+	
 	* {
-    	font-size: 12px;
-    	font-family: 'Times New Roman';
+		font-family: "Courier New"; 
+    	font-size: 10px;
     	word-break: break-all;
+    	line-height : 95%;
+		font-weight: bolder;
 	}
 	.f-8 {
-		font-size: 8px !important;
+		font-size: 9px !important;
 	}
 
 .headings{
-	font-size: 16px;
+	font-size: 12px;
 	font-weight: 700;
 	text-transform: uppercase;
 }
 
 .sub-headings{
-	font-size: 15px;
+	font-size: 12px;
 	font-weight: 700;
 }
 
@@ -810,7 +814,7 @@ img {
 	clear: both;
 }
 .textbox-info p {
-	margin-bottom: 0px
+	margin-bottom: -5px
 }
 .flex-box {
 	display: flex;
@@ -818,12 +822,12 @@ img {
 }
 .flex-box p {
 	width: 50%;
-	margin-bottom: 0px;
+	margin-bottom: -8px;
 	white-space: nowrap;
 }
 
 .table-f-12 th, .table-f-12 td {
-	font-size: 12px;
+	font-size: 10px;
 	word-break: break-word;
 }
 

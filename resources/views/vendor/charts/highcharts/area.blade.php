@@ -2,6 +2,7 @@
     $(function () {
         var {{ $model->id }} = new Highcharts.Chart({
             chart: {
+                
                 type: 'area',
                 renderTo:  "{{ $model->id }}",
                 @include('charts::_partials.dimension.js2')

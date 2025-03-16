@@ -71,14 +71,14 @@
       							<div class="input-group-addon"><b>@lang( 'lang_v1.size' )</b></div>
 								<input type="text" class="form-control" 
 									name="print[name_size]" 
-									value="15">
+									value="10">
 							</div>
 						</td>
 
 						<td>
 							<div class="checkbox">
 							    <label>
-							    	<input type="checkbox" checked name="print[variations]" value="1"> <b>@lang( 'barcode.print_variations' )</b>
+							    	<input type="checkbox"  name="print[variations]" value="1"> <b>@lang( 'barcode.print_variations' )</b>
 							    </label>
 							</div>
 
@@ -86,7 +86,7 @@
       							<div class="input-group-addon"><b>@lang( 'lang_v1.size' )</b></div>
 								<input type="text" class="form-control" 
 									name="print[variations_size]" 
-									value="17">
+									value="10">
 							</div>
 						</td>
 
@@ -101,7 +101,7 @@
       							<div class="input-group-addon"><b>@lang( 'lang_v1.size' )</b></div>
 								<input type="text" class="form-control" 
 									name="print[price_size]" 
-									value="17">
+									value="12">
 							</div>
 
 						</td>
@@ -127,7 +127,7 @@
 						<td>
 							<div class="checkbox">
 							    <label>
-							    	<input type="checkbox" checked name="print[business_name]" value="1"> <b>@lang( 'barcode.print_business_name' )</b>
+							    	<input type="checkbox"  name="print[business_name]" value="1"> <b>@lang( 'barcode.print_business_name' )</b>
 							    </label>
 							</div>
 
@@ -142,7 +142,7 @@
 						<td>
 							<div class="checkbox">
 							    <label>
-							    	<input type="checkbox" checked name="print[packing_date]" value="1"> <b>@lang( 'lang_v1.print_packing_date' )</b>
+							    	<input type="checkbox"  name="print[packing_date]" value="1"> <b>@lang( 'lang_v1.print_packing_date' )</b>
 							    </label>
 							</div>
 
@@ -150,7 +150,7 @@
       							<div class="input-group-addon"><b>@lang( 'lang_v1.size' )</b></div>
 								<input type="text" class="form-control" 
 									name="print[packing_date_size]" 
-									value="12">
+									value="8">
 							</div>
 						</td>
 
@@ -159,7 +159,7 @@
 							
 								<div class="checkbox">
 								    <label>
-								    	<input type="checkbox" checked name="print[lot_number]" value="1"> <b>@lang( 'lang_v1.print_lot_number' )</b>
+								    	<input type="checkbox"  name="print[lot_number]" value="1"> <b>@lang( 'lang_v1.print_lot_number' )</b>
 								    </label>
 								</div>
 
@@ -167,7 +167,7 @@
       							<div class="input-group-addon"><b>@lang( 'lang_v1.size' )</b></div>
 									<input type="text" class="form-control" 
 										name="print[lot_number_size]" 
-										value="12">
+										value="8">
 								</div>
 							@endif
 						</td>
@@ -176,7 +176,7 @@
 							@if(request()->session()->get('business.enable_product_expiry') == 1)
 								<div class="checkbox">
 								    <label>
-								    	<input type="checkbox" checked name="print[exp_date]" value="1"> <b>@lang( 'lang_v1.print_exp_date' )</b>
+								    	<input type="checkbox"  name="print[exp_date]" value="1"> <b>@lang( 'lang_v1.print_exp_date' )</b>
 								    </label>
 								</div>
 
@@ -184,7 +184,7 @@
       							<div class="input-group-addon"><b>@lang( 'lang_v1.size' )</b></div>
 									<input type="text" class="form-control" 
 										name="print[exp_date_size]" 
-										value="12">
+										value="10">
 								</div>
 							@endif
 						</td>						

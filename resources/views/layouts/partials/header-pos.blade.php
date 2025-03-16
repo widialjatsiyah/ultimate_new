@@ -60,7 +60,7 @@
       @can('close_cash_register')
       <button type="button" id="close_register" title="{{ __('cash_register.close_register') }}" class="btn btn-danger  btn-xs m-1 btn-modal pull-right" data-container=".close_register_modal" 
           data-href="{{ action([\App\Http\Controllers\CashRegisterController::class, 'getCloseRegister'])}}">
-            <strong><i class="fa fa-window-close fa-lg"></i></strong>
+            <strong><i class="fa fa-window-close fa-lg"></i> TUTUP KASIR</strong>
       </button>
       @endcan
       
@@ -75,9 +75,13 @@
             <strong><i class="fa fa-calculator fa-lg" aria-hidden="true"></i></strong>
       </button>
 
-      <button type="button" class="btn btn-danger  btn-xs m-1 pull-right popover-default" id="return_sale" title="@lang('lang_v1.sell_return')" data-toggle="popover" data-trigger="click" data-content='<div class="m-8"><input type="text" class="form-control" placeholder="@lang("sale.invoice_no")" id="send_for_sell_return_invoice_no"></div><div class="w-100 text-center"><button type="button" class="btn btn-danger" id="send_for_sell_return">@lang("lang_v1.send")</button></div>' data-html="true" data-placement="bottom">
-            <strong><i class="fas fa-undo fa-lg"></i></strong>
+      <button type="button" class="btn btn-danger  btn-xs m-1 pull-right popover-default" id="return_sale" title="@lang('lang_v1.sell_return')" data-toggle="popover" data-trigger="click" data-content='<div class="m-8"><input type="password" class="form-control" placeholder="masukan pin staff" id="pin_staff_verify"></div><div class="w-100 text-center"><button type="button" class="btn btn-danger" id="send_pin_staff_verify">@lang("lang_v1.send")</button></div>' data-html="true" data-placement="bottom">
+            <strong><i class="fas fa-undo fa-lg"></i> RETUR</strong>
       </button>
+      
+      <!--<button type="button" class="btn btn-danger  btn-xs m-1 pull-right popover-default" id="return_sale" title="@lang('lang_v1.sell_return')" data-toggle="popover" data-trigger="click" data-content='<div class="m-8"><input type="text" class="form-control" placeholder="@lang("sale.invoice_no")" id="send_for_sell_return_invoice_no"></div><div class="w-100 text-center"><button type="button" class="btn btn-danger" id="send_for_sell_return">@lang("lang_v1.send")</button></div>' data-html="true" data-placement="bottom">-->
+      <!--      <strong><i class="fas fa-undo fa-lg"></i></strong>-->
+      <!--</button>-->
 
       <button type="button" title="{{ __('lang_v1.full_screen') }}" class="btn btn-primary  hidden-xs btn-xs m-1 pull-right" id="full_screen">
             <strong><i class="fa fa-window-maximize fa-lg"></i></strong>
@@ -85,7 +89,7 @@
 
       <button type="button" id="view_suspended_sales" title="{{ __('lang_v1.view_suspended_sales') }}" class="btn bg-yellow  btn-xs m-1 btn-modal pull-right" data-container=".view_modal" 
           data-href="{{$view_suspended_sell_url}}">
-            <strong><i class="fa fa-pause-circle fa-lg"></i></strong>
+            <strong><i class="fa fa-pause-circle fa-lg"></i> PENDING </strong>
       </button>
       @if(empty($pos_settings['hide_product_suggestion']) && isMobile())
         <button type="button" title="{{ __('lang_v1.view_products') }}"   

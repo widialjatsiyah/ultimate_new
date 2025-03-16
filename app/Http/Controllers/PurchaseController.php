@@ -399,7 +399,12 @@ class PurchaseController extends Controller
             $purchase_lines = [];
             $purchases = $request->input('purchases');
 
-            $this->productUtil->createOrUpdatePurchaseLines($transaction, $purchases, $currency_details, $enable_product_editing);
+
+$c_supplier = $request->input('contact_id');
+
+            $this->productUtil->createOrUpdatePurchaseLinesNew($transaction, $purchases, $currency_details, $enable_product_editing,$c_supplier);
+
+            // $this->productUtil->createOrUpdatePurchaseLines($transaction, $purchases, $currency_details, $enable_product_editing);
 
             //Add Purchase payments
             $this->transactionUtil->createOrUpdatePaymentLines($transaction, $request->input('payment'));
@@ -407,6 +412,7 @@ class PurchaseController extends Controller
             //update payment status
             $this->transactionUtil->updatePaymentStatus($transaction->id, $transaction->final_total);
 
+        
             if (! empty($transaction->purchase_order_ids)) {
                 $this->transactionUtil->updatePurchaseOrderStatus($transaction->purchase_order_ids);
             }
@@ -733,7 +739,14 @@ class PurchaseController extends Controller
 
             $purchases = $request->input('purchases');
 
-            $delete_purchase_lines = $this->productUtil->createOrUpdatePurchaseLines($transaction, $purchases, $currency_details, $enable_product_editing, $before_status);
+
+$c_supplier = $request->input('contact_id');
+// var_dump($c_supplier);
+// die();
+
+            $delete_purchase_lines = $this->productUtil->createOrUpdatePurchaseLinesNew($transaction, $purchases, $currency_details, $enable_product_editing,$c_supplier, $before_status);
+
+            // $delete_purchase_lines = $this->productUtil->createOrUpdatePurchaseLines($transaction, $purchases, $currency_details, $enable_product_editing, $before_status);
 
             //Update mapping of purchase & Sell.
             $this->transactionUtil->adjustMappingPurchaseSellAfterEditingPurchase($before_status, $transaction, $delete_purchase_lines);
@@ -1227,6 +1240,44 @@ class PurchaseController extends Controller
         }
     }
 
+    public function getSellsOrderLines($sells_id)
+    {
+        $business_id = request()->session()->get('user.business_id');
+
+        $purchase_order = Transaction::where('business_id', $business_id)
+                        ->where('type', 'sell')
+                        ->with(['sell_lines', 'sell_lines.variations',
+                            'sell_lines.product', 'sell_lines.product.unit', 'sell_lines.variations.product_variation', ])
+                        ->findOrFail($sells_id);
+
+        $taxes = TaxRate::where('business_id', $business_id)
+                            ->ExcludeForTaxGroup()
+                            ->get();
+
+        $sub_units_array = [];
+        foreach ($purchase_order->purchase_lines as $pl) {
+            $sub_units_array[$pl->id] = $this->productUtil->getSubUnits($business_id, $pl->product->unit->id, false, $pl->product_id);
+        }
+        $hide_tax = request()->session()->get('business.enable_inline_tax') == 1 ? '' : 'hide';
+        $currency_details = $this->transactionUtil->purchaseCurrencyDetails($business_id);
+        $row_count = request()->input('row_count');
+
+        $html = view('purchase.partials.purchase_order_lines')
+                ->with(compact(
+                    'purchase_order',
+                    'taxes',
+                    'hide_tax',
+                    'currency_details',
+                    'row_count',
+                    'sub_units_array'
+                ))->render();
+
+        return [
+            'html' => $html,
+            'po' => $purchase_order,
+        ];
+    }
+
     public function getPurchaseOrderLines($purchase_order_id)
     {
         $business_id = request()->session()->get('user.business_id');
@@ -1310,18 +1361,41 @@ class PurchaseController extends Controller
             $business_id = request()->session()->get('user.business_id');
             $taxes = TaxRate::where('business_id', $business_id)
                                 ->pluck('name', 'id');
-            $purchase = Transaction::where('business_id', $business_id)
-                                    ->where('id', $id)
-                                    ->with(
-                                        'contact',
-                                        'purchase_lines',
-                                        'purchase_lines.product',
-                                        'purchase_lines.variations',
-                                        'purchase_lines.variations.product_variation',
-                                        'location',
-                                        'payment_lines'
-                                    )
-                                    ->first();
+            // $purchase = Transaction::where('business_id', $business_id)
+            //                         ->where('id', $id)
+            //                         ->with(
+            //                             'contact',
+            //                             'purchase_lines',
+            //                             'purchase_lines.product',
+            //                             'purchase_lines.variations',
+            //                             'purchase_lines.variations.product_variation',
+            //                             'location',
+            //                             'payment_lines'
+            //                         )
+            //                         ->first();
+               $purchase = Transaction::where('business_id', $business_id)
+                ->where('id', $id)
+                ->with(
+                    'contact',
+                    'purchase_lines',
+                    'purchase_lines.product',
+                    'purchase_lines.product.unit',
+                    'purchase_lines.product.second_unit',
+                    'purchase_lines.variations',
+                    'purchase_lines.variations.product_variation',
+                    'purchase_lines.sub_unit',
+                    'location',
+                    'payment_lines',
+                    'tax'
+                )
+                ->firstOrFail();
+
+            foreach ($purchase->purchase_lines as $key => $value) {
+                if (! empty($value->sub_unit_id)) {
+                    $formated_purchase_line = $this->productUtil->changePurchaseLineUnit($value, $business_id);
+                    $purchase->purchase_lines[$key] = $formated_purchase_line;
+                }
+            }
             $payment_methods = $this->productUtil->payment_types(null, false, $business_id);
 
             //Purchase orders

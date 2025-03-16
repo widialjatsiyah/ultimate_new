@@ -106,8 +106,22 @@ class SellPosController extends Controller
         $this->moduleUtil = $moduleUtil;
         $this->notificationUtil = $notificationUtil;
 
-        $this->dummyPaymentLine = ['method' => 'cash', 'amount' => 0, 'note' => '', 'card_transaction_number' => '', 'card_number' => '', 'card_type' => '', 'card_holder_name' => '', 'card_month' => '', 'card_year' => '', 'card_security' => '', 'cheque_number' => '', 'bank_account_number' => '',
-            'is_return' => 0, 'transaction_no' => '', ];
+        $this->dummyPaymentLine = [
+            'method' => 'cash',
+            'amount' => 0,
+            'note' => '',
+            'card_transaction_number' => '',
+            'card_number' => '',
+            'card_type' => '',
+            'card_holder_name' => '',
+            'card_month' => '',
+            'card_year' => '',
+            'card_security' => '',
+            'cheque_number' => '',
+            'bank_account_number' => '',
+            'is_return' => 0,
+            'transaction_no' => '',
+        ];
     }
 
     /**
@@ -146,8 +160,10 @@ class SellPosController extends Controller
         $is_types_service_enabled = $this->moduleUtil->isModuleEnabled('types_of_service');
 
         $shipping_statuses = $this->transactionUtil->shipping_statuses();
+        
+        $payment_types = $this->productUtil->payment_types_filter(null, false, $business_id);
 
-        return view('sale_pos.index')->with(compact('business_locations', 'customers', 'sales_representative', 'is_cmsn_agent_enabled', 'commission_agents', 'service_staffs', 'is_tables_enabled', 'is_service_staff_enabled', 'is_types_service_enabled', 'shipping_statuses'));
+        return view('sale_pos.index')->with(compact('business_locations', 'customers', 'sales_representative', 'is_cmsn_agent_enabled', 'commission_agents', 'service_staffs', 'is_tables_enabled', 'is_service_staff_enabled', 'is_types_service_enabled', 'shipping_statuses','payment_types'));
     }
 
     /**
@@ -201,7 +217,7 @@ class SellPosController extends Controller
             }
         }
 
-        $payment_types = $this->productUtil->payment_types(null, true, $business_id);
+        $payment_types = $this->productUtil->payment_types(null, false, $business_id);
 
         //Shortcuts
         $shortcuts = json_decode($business_details->keyboard_shortcuts, true);
@@ -218,7 +234,7 @@ class SellPosController extends Controller
         //If brands, category are enabled then send else false.
         $categories = (request()->session()->get('business.enable_category') == 1) ? Category::catAndSubCategories($business_id) : false;
         $brands = (request()->session()->get('business.enable_brand') == 1) ? Brands::forDropdown($business_id)
-                    ->prepend(__('lang_v1.all_brands'), 'all') : false;
+            ->prepend(__('lang_v1.all_brands'), 'all') : false;
 
         $change_return = $this->dummyPaymentLine;
 
@@ -293,7 +309,7 @@ class SellPosController extends Controller
                 'invoice_schemes',
                 'default_invoice_schemes',
                 'invoice_layouts',
-                'users', 
+                'users',
             ));
     }
 
@@ -345,7 +361,8 @@ class SellPosController extends Controller
 
             if ($is_credit_limit_exeeded !== false) {
                 $credit_limit_amount = $this->transactionUtil->num_f($is_credit_limit_exeeded, true);
-                $output = ['success' => 0,
+                $output = [
+                    'success' => 0,
                     'msg' => __('lang_v1.cutomer_credit_limit_exeeded', ['credit_limit' => $credit_limit_amount]),
                 ];
                 if (! $is_direct_sale) {
@@ -369,7 +386,8 @@ class SellPosController extends Controller
 
                 $user_id = $request->session()->get('user.id');
 
-                $discount = ['discount_type' => $input['discount_type'],
+                $discount = [
+                    'discount_type' => $input['discount_type'],
                     'discount_amount' => $input['discount_amount'],
                 ];
                 $invoice_total = $this->productUtil->calculateInvoiceTotal($input['products'], $input['tax_rate_id'], $discount);
@@ -428,20 +446,20 @@ class SellPosController extends Controller
                     $input['types_of_service_id'] = $request->input('types_of_service_id');
                     $price_group_id = ! empty($request->input('types_of_service_price_group')) ? $request->input('types_of_service_price_group') : $price_group_id;
                     $input['packing_charge'] = ! empty($request->input('packing_charge')) ?
-                    $this->transactionUtil->num_uf($request->input('packing_charge')) : 0;
+                        $this->transactionUtil->num_uf($request->input('packing_charge')) : 0;
                     $input['packing_charge_type'] = $request->input('packing_charge_type');
                     $input['service_custom_field_1'] = ! empty($request->input('service_custom_field_1')) ?
-                    $request->input('service_custom_field_1') : null;
+                        $request->input('service_custom_field_1') : null;
                     $input['service_custom_field_2'] = ! empty($request->input('service_custom_field_2')) ?
-                    $request->input('service_custom_field_2') : null;
+                        $request->input('service_custom_field_2') : null;
                     $input['service_custom_field_3'] = ! empty($request->input('service_custom_field_3')) ?
-                    $request->input('service_custom_field_3') : null;
+                        $request->input('service_custom_field_3') : null;
                     $input['service_custom_field_4'] = ! empty($request->input('service_custom_field_4')) ?
-                    $request->input('service_custom_field_4') : null;
+                        $request->input('service_custom_field_4') : null;
                     $input['service_custom_field_5'] = ! empty($request->input('service_custom_field_5')) ?
-                    $request->input('service_custom_field_5') : null;
+                        $request->input('service_custom_field_5') : null;
                     $input['service_custom_field_6'] = ! empty($request->input('service_custom_field_6')) ?
-                    $request->input('service_custom_field_6') : null;
+                        $request->input('service_custom_field_6') : null;
                 }
 
                 if ($request->input('additional_expense_value_1') != '') {
@@ -527,7 +545,7 @@ class SellPosController extends Controller
                     //update product stock
                     foreach ($input['products'] as $product) {
                         $decrease_qty = $this->productUtil
-                                    ->num_uf($product['quantity']);
+                            ->num_uf($product['quantity']);
                         if (! empty($product['base_unit_multiplier'])) {
                             $decrease_qty = $decrease_qty * $product['base_unit_multiplier'];
                         }
@@ -572,7 +590,8 @@ class SellPosController extends Controller
                     $business_details = $this->businessUtil->getDetails($business_id);
                     $pos_settings = empty($business_details->pos_settings) ? $this->businessUtil->defaultPosSettings() : json_decode($business_details->pos_settings, true);
 
-                    $business = ['id' => $business_id,
+                    $business = [
+                        'id' => $business_id,
                         'accounting_method' => $request->session()->get('business.accounting_method'),
                         'location_id' => $input['location_id'],
                         'pos_settings' => $pos_settings,
@@ -600,7 +619,7 @@ class SellPosController extends Controller
                 if ($request->input('is_save_and_print') == 1) {
                     $url = $this->transactionUtil->getInvoiceUrl($transaction->id, $business_id);
 
-                    return redirect()->to($url.'?print_on_load=true');
+                    return redirect()->to($url . '?print_on_load=true');
                 }
 
                 $msg = trans('sale.pos_sale_added');
@@ -638,13 +657,14 @@ class SellPosController extends Controller
                     $output['whatsapp_link'] = $whatsapp_link;
                 }
             } else {
-                $output = ['success' => 0,
+                $output = [
+                    'success' => 0,
                     'msg' => trans('messages.something_went_wrong'),
                 ];
             }
         } catch (\Exception $e) {
             DB::rollBack();
-            \Log::emergency('File:'.$e->getFile().'Line:'.$e->getLine().'Message:'.$e->getMessage());
+            \Log::emergency('File:' . $e->getFile() . 'Line:' . $e->getLine() . 'Message:' . $e->getMessage());
             $msg = trans('messages.something_went_wrong');
 
             if (get_class($e) == \App\Exceptions\PurchaseSellMismatch::class) {
@@ -654,7 +674,8 @@ class SellPosController extends Controller
                 $msg = $e->getMessage();
             }
 
-            $output = ['success' => 0,
+            $output = [
+                'success' => 0,
                 'msg' => $msg,
             ];
         }
@@ -714,7 +735,8 @@ class SellPosController extends Controller
         $invoice_layout_id = null,
         $is_delivery_note = false
     ) {
-        $output = ['is_enabled' => false,
+        $output = [
+            'is_enabled' => false,
             'print_type' => 'browser',
             'html_content' => null,
             'printer_config' => [],
@@ -765,7 +787,7 @@ class SellPosController extends Controller
             $output['printer_config'] = $this->businessUtil->printerConfig($business_id, $location_details->printer_id);
             $output['data'] = $receipt_details;
         } else {
-            $layout = ! empty($receipt_details->design) ? 'sale_pos.receipts.'.$receipt_details->design : 'sale_pos.receipts.classic';
+            $layout = ! empty($receipt_details->design) ? 'sale_pos.receipts.' . $receipt_details->design : 'sale_pos.receipts.classic';
 
             $output['html_content'] = view($layout, compact('receipt_details'))->render();
         }
@@ -795,9 +817,9 @@ class SellPosController extends Controller
         $business_id = request()->session()->get('user.business_id');
 
         if (! (auth()->user()->can('superadmin') || auth()->user()->can('sell.update')
-        || auth()->user()->can('edit_pos_payment')
-         || ($this->moduleUtil->hasThePermissionInSubscription($business_id, 'repair_module') &&
-         auth()->user()->can('repair.update')))) {
+            || auth()->user()->can('edit_pos_payment')
+            || ($this->moduleUtil->hasThePermissionInSubscription($business_id, 'repair_module') &&
+                auth()->user()->can('repair.update')))) {
             abort(403, 'Unauthorized action.');
         }
 
@@ -805,8 +827,10 @@ class SellPosController extends Controller
         $edit_days = request()->session()->get('business.transaction_edit_days');
         if (! $this->transactionUtil->canBeEdited($id, $edit_days)) {
             return back()
-                ->with('status', ['success' => 0,
-                    'msg' => __('messages.transaction_edit_not_allowed', ['days' => $edit_days]), ]);
+                ->with('status', [
+                    'success' => 0,
+                    'msg' => __('messages.transaction_edit_not_allowed', ['days' => $edit_days]),
+                ]);
         }
 
         //Check if there is a open register, if no then redirect to Create Register screen.
@@ -816,8 +840,10 @@ class SellPosController extends Controller
 
         //Check if return exist then not allowed
         if ($this->transactionUtil->isReturnExist($id)) {
-            return back()->with('status', ['success' => 0,
-                'msg' => __('lang_v1.return_exist'), ]);
+            return back()->with('status', [
+                'success' => 0,
+                'msg' => __('lang_v1.return_exist'),
+            ]);
         }
 
         $walk_in_customer = $this->contactUtil->getWalkInCustomer($business_id);
@@ -827,78 +853,78 @@ class SellPosController extends Controller
         $taxes = TaxRate::forBusinessDropdown($business_id, true, true);
 
         $transaction = Transaction::where('business_id', $business_id)
-                            ->where('type', 'sell')
-                            ->with(['price_group', 'types_of_service'])
-                            ->findorfail($id);
+            ->where('type', 'sell')
+            ->with(['price_group', 'types_of_service'])
+            ->findorfail($id);
 
         $location_id = $transaction->location_id;
         $business_location = BusinessLocation::find($location_id);
         $payment_types = $this->productUtil->payment_types($business_location, true);
         $location_printer_type = $business_location->receipt_printer_type;
         $sell_details = TransactionSellLine::join(
-                            'products AS p',
-                            'transaction_sell_lines.product_id',
-                            '=',
-                            'p.id'
-                        )
-                        ->join(
-                            'variations AS variations',
-                            'transaction_sell_lines.variation_id',
-                            '=',
-                            'variations.id'
-                        )
-                        ->join(
-                            'product_variations AS pv',
-                            'variations.product_variation_id',
-                            '=',
-                            'pv.id'
-                        )
-                        ->leftjoin('variation_location_details AS vld', function ($join) use ($location_id) {
-                            $join->on('variations.id', '=', 'vld.variation_id')
-                                ->where('vld.location_id', '=', $location_id);
-                        })
-                        ->leftjoin('units', 'units.id', '=', 'p.unit_id')
-                        ->leftjoin('units as u', 'p.secondary_unit_id', '=', 'u.id')
-                        ->where('transaction_sell_lines.transaction_id', $id)
-                        ->with(['warranties'])
-                        ->select(
-                            DB::raw("IF(pv.is_dummy = 0, CONCAT(p.name, ' (', pv.name, ':',variations.name, ')'), p.name) AS product_name"),
-                            'p.id as product_id',
-                            'p.enable_stock',
-                            'p.name as product_actual_name',
-                            'p.type as product_type',
-                            'pv.name as product_variation_name',
-                            'pv.is_dummy as is_dummy',
-                            'variations.name as variation_name',
-                            'variations.sub_sku',
-                            'p.barcode_type',
-                            'p.enable_sr_no',
-                            'variations.id as variation_id',
-                            'units.short_name as unit',
-                            'units.allow_decimal as unit_allow_decimal',
-                            'u.short_name as second_unit',
-                            'transaction_sell_lines.secondary_unit_quantity',
-                            'transaction_sell_lines.tax_id as tax_id',
-                            'transaction_sell_lines.item_tax as item_tax',
-                            'transaction_sell_lines.unit_price as default_sell_price',
-                            'transaction_sell_lines.unit_price_before_discount as unit_price_before_discount',
-                            'transaction_sell_lines.unit_price_inc_tax as sell_price_inc_tax',
-                            'transaction_sell_lines.id as transaction_sell_lines_id',
-                            'transaction_sell_lines.id',
-                            'transaction_sell_lines.quantity as quantity_ordered',
-                            'transaction_sell_lines.sell_line_note as sell_line_note',
-                            'transaction_sell_lines.parent_sell_line_id',
-                            'transaction_sell_lines.lot_no_line_id',
-                            'transaction_sell_lines.line_discount_type',
-                            'transaction_sell_lines.line_discount_amount',
-                            'transaction_sell_lines.res_service_staff_id',
-                            'units.id as unit_id',
-                            'transaction_sell_lines.sub_unit_id',
+            'products AS p',
+            'transaction_sell_lines.product_id',
+            '=',
+            'p.id'
+        )
+            ->join(
+                'variations AS variations',
+                'transaction_sell_lines.variation_id',
+                '=',
+                'variations.id'
+            )
+            ->join(
+                'product_variations AS pv',
+                'variations.product_variation_id',
+                '=',
+                'pv.id'
+            )
+            ->leftjoin('variation_location_details AS vld', function ($join) use ($location_id) {
+                $join->on('variations.id', '=', 'vld.variation_id')
+                    ->where('vld.location_id', '=', $location_id);
+            })
+            ->leftjoin('units', 'units.id', '=', 'p.unit_id')
+            ->leftjoin('units as u', 'p.secondary_unit_id', '=', 'u.id')
+            ->where('transaction_sell_lines.transaction_id', $id)
+            ->with(['warranties'])
+            ->select(
+                DB::raw("IF(pv.is_dummy = 0, CONCAT(p.name, ' (', pv.name, ':',variations.name, ')'), p.name) AS product_name"),
+                'p.id as product_id',
+                'p.enable_stock',
+                'p.name as product_actual_name',
+                'p.type as product_type',
+                'pv.name as product_variation_name',
+                'pv.is_dummy as is_dummy',
+                'variations.name as variation_name',
+                'variations.sub_sku',
+                'p.barcode_type',
+                'p.enable_sr_no',
+                'variations.id as variation_id',
+                'units.short_name as unit',
+                'units.allow_decimal as unit_allow_decimal',
+                'u.short_name as second_unit',
+                'transaction_sell_lines.secondary_unit_quantity',
+                'transaction_sell_lines.tax_id as tax_id',
+                'transaction_sell_lines.item_tax as item_tax',
+                'transaction_sell_lines.unit_price as default_sell_price',
+                'transaction_sell_lines.unit_price_before_discount as unit_price_before_discount',
+                'transaction_sell_lines.unit_price_inc_tax as sell_price_inc_tax',
+                'transaction_sell_lines.id as transaction_sell_lines_id',
+                'transaction_sell_lines.id',
+                'transaction_sell_lines.quantity as quantity_ordered',
+                'transaction_sell_lines.sell_line_note as sell_line_note',
+                'transaction_sell_lines.parent_sell_line_id',
+                'transaction_sell_lines.lot_no_line_id',
+                'transaction_sell_lines.line_discount_type',
+                'transaction_sell_lines.line_discount_amount',
+                'transaction_sell_lines.res_service_staff_id',
+                'units.id as unit_id',
+                'transaction_sell_lines.sub_unit_id',
 
-                            //qty_available not added when negative to avoid max quanity getting decreased in edit and showing error in max quantity validation
-                            DB::raw('IF(vld.qty_available > 0, vld.qty_available + transaction_sell_lines.quantity, transaction_sell_lines.quantity) AS qty_available')
-                        )
-                        ->get();
+                //qty_available not added when negative to avoid max quanity getting decreased in edit and showing error in max quantity validation
+                DB::raw('IF(vld.qty_available > 0, vld.qty_available + transaction_sell_lines.quantity, transaction_sell_lines.quantity) AS qty_available')
+            )
+            ->get();
         if (! empty($sell_details)) {
             foreach ($sell_details as $key => $value) {
 
@@ -978,7 +1004,7 @@ class SellPosController extends Controller
                             ];
                         }
                         $sell_details[$key]->qty_available =
-                        $this->productUtil->calculateComboQuantity($location_id, $combo_variations);
+                            $this->productUtil->calculateComboQuantity($location_id, $combo_variations);
 
                         if ($transaction->status == 'final') {
                             $sell_details[$key]->qty_available = $sell_details[$key]->qty_available + $sell_details[$key]->quantity_ordered;
@@ -1012,7 +1038,7 @@ class SellPosController extends Controller
         //If brands, category are enabled then send else false.
         $categories = (request()->session()->get('business.enable_category') == 1) ? Category::catAndSubCategories($business_id) : false;
         $brands = (request()->session()->get('business.enable_brand') == 1) ? Brands::forDropdown($business_id)
-                    ->prepend(__('lang_v1.all_brands'), 'all') : false;
+            ->prepend(__('lang_v1.all_brands'), 'all') : false;
 
         $change_return = $this->dummyPaymentLine;
 
@@ -1076,13 +1102,40 @@ class SellPosController extends Controller
         $only_payment = request()->segment(2) == 'payment';
 
         return view('sale_pos.edit')
-            ->with(compact('business_details', 'taxes', 'payment_types', 'walk_in_customer',
-            'sell_details', 'transaction', 'payment_lines', 'location_printer_type', 'shortcuts',
-            'commission_agent', 'categories', 'pos_settings', 'change_return', 'types', 'customer_groups',
-            'brands', 'accounts', 'waiters', 'redeem_details', 'edit_price', 'edit_discount',
-            'shipping_statuses', 'warranties', 'sub_type', 'pos_module_data', 'invoice_schemes',
-            'default_invoice_schemes', 'invoice_layouts', 'featured_products', 'customer_due',
-            'users', 'only_payment'));
+            ->with(compact(
+                'business_details',
+                'taxes',
+                'payment_types',
+                'walk_in_customer',
+                'sell_details',
+                'transaction',
+                'payment_lines',
+                'location_printer_type',
+                'shortcuts',
+                'commission_agent',
+                'categories',
+                'pos_settings',
+                'change_return',
+                'types',
+                'customer_groups',
+                'brands',
+                'accounts',
+                'waiters',
+                'redeem_details',
+                'edit_price',
+                'edit_discount',
+                'shipping_statuses',
+                'warranties',
+                'sub_type',
+                'pos_module_data',
+                'invoice_schemes',
+                'default_invoice_schemes',
+                'invoice_layouts',
+                'featured_products',
+                'customer_due',
+                'users',
+                'only_payment'
+            ));
     }
 
     /**
@@ -1095,8 +1148,10 @@ class SellPosController extends Controller
      */
     public function update(Request $request, $id)
     {
-        if (! auth()->user()->can('sell.update') && ! auth()->user()->can('direct_sell.access') &&
-        ! auth()->user()->can('so.update') && ! auth()->user()->can('edit_pos_payment')) {
+        if (
+            ! auth()->user()->can('sell.update') && ! auth()->user()->can('direct_sell.access') &&
+            ! auth()->user()->can('so.update') && ! auth()->user()->can('edit_pos_payment')
+        ) {
             abort(403, 'Unauthorized action.');
         }
 
@@ -1144,7 +1199,8 @@ class SellPosController extends Controller
 
                 if ($is_credit_limit_exeeded !== false) {
                     $credit_limit_amount = $this->transactionUtil->num_f($is_credit_limit_exeeded, true);
-                    $output = ['success' => 0,
+                    $output = [
+                        'success' => 0,
                         'msg' => __('lang_v1.cutomer_credit_limit_exeeded', ['credit_limit' => $credit_limit_amount]),
                     ];
                     if (! $is_direct_sale) {
@@ -1165,7 +1221,8 @@ class SellPosController extends Controller
                 $user_id = $request->session()->get('user.id');
                 $commsn_agnt_setting = $request->session()->get('business.sales_cmsn_agnt');
 
-                $discount = ['discount_type' => $input['discount_type'],
+                $discount = [
+                    'discount_type' => $input['discount_type'],
                     'discount_amount' => $input['discount_amount'],
                 ];
                 $invoice_total = $this->productUtil->calculateInvoiceTotal($input['products'], $input['tax_rate_id'], $discount);
@@ -1205,20 +1262,20 @@ class SellPosController extends Controller
                     $input['types_of_service_id'] = $request->input('types_of_service_id');
                     $price_group_id = ! empty($request->input('types_of_service_price_group')) ? $request->input('types_of_service_price_group') : $price_group_id;
                     $input['packing_charge'] = ! empty($request->input('packing_charge')) ?
-                    $this->transactionUtil->num_uf($request->input('packing_charge')) : 0;
+                        $this->transactionUtil->num_uf($request->input('packing_charge')) : 0;
                     $input['packing_charge_type'] = $request->input('packing_charge_type');
                     $input['service_custom_field_1'] = ! empty($request->input('service_custom_field_1')) ?
-                    $request->input('service_custom_field_1') : null;
+                        $request->input('service_custom_field_1') : null;
                     $input['service_custom_field_2'] = ! empty($request->input('service_custom_field_2')) ?
-                    $request->input('service_custom_field_2') : null;
+                        $request->input('service_custom_field_2') : null;
                     $input['service_custom_field_3'] = ! empty($request->input('service_custom_field_3')) ?
-                    $request->input('service_custom_field_3') : null;
+                        $request->input('service_custom_field_3') : null;
                     $input['service_custom_field_4'] = ! empty($request->input('service_custom_field_4')) ?
-                    $request->input('service_custom_field_4') : null;
+                        $request->input('service_custom_field_4') : null;
                     $input['service_custom_field_5'] = ! empty($request->input('service_custom_field_5')) ?
-                    $request->input('service_custom_field_5') : null;
+                        $request->input('service_custom_field_5') : null;
                     $input['service_custom_field_6'] = ! empty($request->input('service_custom_field_6')) ?
-                    $request->input('service_custom_field_6') : null;
+                        $request->input('service_custom_field_6') : null;
                 }
 
                 $input['selling_price_group_id'] = $price_group_id;
@@ -1380,7 +1437,8 @@ class SellPosController extends Controller
                     $business_details = $this->businessUtil->getDetails($business_id);
                     $pos_settings = empty($business_details->pos_settings) ? $this->businessUtil->defaultPosSettings() : json_decode($business_details->pos_settings, true);
 
-                    $business = ['id' => $business_id,
+                    $business = [
+                        'id' => $business_id,
                         'accounting_method' => $request->session()->get('business.accounting_method'),
                         'location_id' => $input['location_id'],
                         'pos_settings' => $pos_settings,
@@ -1407,13 +1465,13 @@ class SellPosController extends Controller
                 $this->transactionUtil->activityLog($transaction, 'edited', $transaction_before);
 
                 SellCreatedOrModified::dispatch($transaction);
-                
+
                 DB::commit();
 
                 if ($request->input('is_save_and_print') == 1) {
                     $url = $this->transactionUtil->getInvoiceUrl($id, $business_id);
 
-                    return redirect()->to($url.'?print_on_load=true');
+                    return redirect()->to($url . '?print_on_load=true');
                 }
 
                 $msg = __('lang_v1.updated_success');
@@ -1445,14 +1503,16 @@ class SellPosController extends Controller
                     $output['whatsapp_link'] = $whatsapp_link;
                 }
             } else {
-                $output = ['success' => 0,
+                $output = [
+                    'success' => 0,
                     'msg' => trans('messages.something_went_wrong'),
                 ];
             }
         } catch (\Exception $e) {
             DB::rollBack();
-            \Log::emergency('File:'.$e->getFile().'Line:'.$e->getLine().'Message:'.$e->getMessage());
-            $output = ['success' => 0,
+            \Log::emergency('File:' . $e->getFile() . 'Line:' . $e->getLine() . 'Message:' . $e->getMessage());
+            $output = [
+                'success' => 0,
                 'msg' => __('messages.something_went_wrong'),
             ];
         }
@@ -1479,8 +1539,8 @@ class SellPosController extends Controller
 
                 if ($transaction->type == 'sales_order') {
                     return redirect()
-                    ->action([\App\Http\Controllers\SalesOrderController::class, 'index'])
-                    ->with('status', $output);
+                        ->action([\App\Http\Controllers\SalesOrderController::class, 'index'])
+                        ->with('status', $output);
                 }
 
                 return redirect()
@@ -1548,7 +1608,7 @@ class SellPosController extends Controller
                 DB::commit();
             } catch (\Exception $e) {
                 DB::rollBack();
-                \Log::emergency('File:'.$e->getFile().'Line:'.$e->getLine().'Message:'.$e->getMessage());
+                \Log::emergency('File:' . $e->getFile() . 'Line:' . $e->getLine() . 'Message:' . $e->getMessage());
 
                 $output['success'] = false;
                 $output['msg'] = trans('messages.something_went_wrong');
@@ -1566,9 +1626,9 @@ class SellPosController extends Controller
         $row_count = $row_count + 1;
 
         $sales_order = Transaction::where('business_id', $business_id)
-                                ->where('type', 'sales_order')
-                                ->with(['sell_lines'])
-                                ->find($sales_order_id);
+            ->where('type', 'sales_order')
+            ->with(['sell_lines'])
+            ->find($sales_order_id);
 
         $html = '<table>';
 
@@ -1622,7 +1682,7 @@ class SellPosController extends Controller
 
         $product->formatted_qty_available = $this->productUtil->num_f($product->qty_available, false, null, true);
 
-        $sub_units = $this->productUtil->getSubUnits($business_id, $product->unit_id, false, $product->product_id);
+        // $sub_units = $this->productUtil->getSubUnits($business_id, $product->unit_id, false, $product->product_id);
 
         //Get customer group and change the price accordingly
         $customer_id = request()->get('customer_id', null);
@@ -1649,6 +1709,11 @@ class SellPosController extends Controller
         $purchase_line_id = request()->get('purchase_line_id');
 
         $price_group = request()->input('price_group');
+        // COBA SATUAN PRODUK
+        $sub_units = $this->productUtil->getSatuanProduk($business_id,  $price_group, $product->product_id, );
+
+
+
         if (! empty($price_group)) {
             $variation_group_prices = $this->productUtil->getVariationGroupPrice($variation_id, $price_group, $product->tax_id);
 
@@ -1676,8 +1741,8 @@ class SellPosController extends Controller
 
         if (request()->get('type') == 'sell-return') {
             $output['html_content'] = view('sell_return.partials.product_row')
-                        ->with(compact('product', 'row_count', 'tax_dropdown', 'enabled_modules', 'sub_units'))
-                        ->render();
+                ->with(compact('product', 'row_count', 'tax_dropdown', 'enabled_modules', 'sub_units'))
+                ->render();
         } else {
             $is_cg = ! empty($cg->id) ? true : false;
 
@@ -1692,8 +1757,8 @@ class SellPosController extends Controller
             }
 
             $output['html_content'] = view('sale_pos.product_row')
-                        ->with(compact('product', 'row_count', 'tax_dropdown', 'enabled_modules', 'pos_settings', 'sub_units', 'discount', 'waiters', 'edit_discount', 'edit_price', 'purchase_line_id', 'warranties', 'quantity', 'is_direct_sell', 'so_line', 'is_sales_order', 'last_sell_line'))
-                        ->render();
+                ->with(compact('product', 'row_count', 'tax_dropdown', 'enabled_modules', 'pos_settings', 'sub_units', 'discount', 'waiters', 'edit_discount', 'edit_price', 'purchase_line_id', 'warranties', 'quantity', 'is_direct_sell', 'so_line', 'is_sales_order', 'last_sell_line'))
+                ->render();
         }
 
         return $output;
@@ -1705,14 +1770,14 @@ class SellPosController extends Controller
     private function getLastSellLineForCustomer($variation_id, $customer_id, $location_id)
     {
         $sell_line = TransactionSellLine::join('transactions as t', 't.id', '=', 'transaction_sell_lines.transaction_id')
-                            ->where('t.location_id', $location_id)
-                            ->where('t.contact_id', $customer_id)
-                            ->where('t.type', 'sell')
-                            ->where('t.status', 'final')
-                            ->where('transaction_sell_lines.variation_id', $variation_id)
-                            ->orderBy('t.transaction_date', 'desc')
-                            ->select('transaction_sell_lines.*')
-                            ->first();
+            ->where('t.location_id', $location_id)
+            ->where('t.contact_id', $customer_id)
+            ->where('t.type', 'sell')
+            ->where('t.status', 'final')
+            ->where('transaction_sell_lines.variation_id', $variation_id)
+            ->orderBy('t.transaction_date', 'desc')
+            ->select('transaction_sell_lines.*')
+            ->first();
 
         return $sell_line;
     }
@@ -1758,19 +1823,20 @@ class SellPosController extends Controller
                 $variation = Variation::find($variation_id);
                 $business_id = request()->session()->get('user.business_id');
                 $this_product = Product::where('business_id', $business_id)
-                                        ->with(['modifier_sets'])
-                                        ->find($variation->product_id);
+                    ->with(['modifier_sets'])
+                    ->find($variation->product_id);
                 if (count($this_product->modifier_sets) > 0) {
                     $product_ms = $this_product->modifier_sets;
                     $output['html_modifier'] = view('restaurant.product_modifier_set.modifier_for_product')
-                    ->with(compact('product_ms', 'row_count'))->render();
+                        ->with(compact('product_ms', 'row_count'))->render();
                 }
             }
         } catch (\Exception $e) {
-            \Log::emergency('File:'.$e->getFile().'Line:'.$e->getLine().'Message:'.$e->getMessage());
+            \Log::emergency('File:' . $e->getFile() . 'Line:' . $e->getLine() . 'Message:' . $e->getMessage());
 
             $output['success'] = false;
             $output['msg'] = __('lang_v1.item_out_of_stock');
+            // $output['msg'] = $e->getMessage();
         }
 
         return $output;
@@ -1818,9 +1884,9 @@ class SellPosController extends Controller
         $register = $this->cashRegisterUtil->getCurrentCashRegister($user_id);
 
         $query = Transaction::where('business_id', $business_id)
-                        ->where('transactions.created_by', $user_id)
-                        ->where('transactions.type', 'sell')
-                        ->where('is_direct_sale', 0);
+            ->where('transactions.created_by', $user_id)
+            ->where('transactions.type', 'sell')
+            ->where('is_direct_sale', 0);
 
         if ($transaction_status == 'final') {
             //Commented as credit sales not showing
@@ -1848,11 +1914,11 @@ class SellPosController extends Controller
         }
 
         $transactions = $query->orderBy('transactions.created_at', 'desc')
-                            ->groupBy('transactions.id')
-                            ->select('transactions.*')
-                            ->with(['contact', 'table'])
-                            ->limit(10)
-                            ->get();
+            ->groupBy('transactions.id')
+            ->select('transactions.*')
+            ->with(['contact', 'table'])
+            ->limit(10)
+            ->get();
 
         return view('sale_pos.partials.recent_transactions')
             ->with(compact('transactions', 'transaction_sub_type'));
@@ -1868,16 +1934,17 @@ class SellPosController extends Controller
     {
         if (request()->ajax()) {
             try {
-                $output = ['success' => 0,
+                $output = [
+                    'success' => 0,
                     'msg' => trans('messages.something_went_wrong'),
                 ];
 
                 $business_id = $request->session()->get('user.business_id');
 
                 $transaction = Transaction::where('business_id', $business_id)
-                                ->where('id', $transaction_id)
-                                ->with(['location'])
-                                ->first();
+                    ->where('id', $transaction_id)
+                    ->with(['location'])
+                    ->first();
 
                 if (empty($transaction)) {
                     return $output;
@@ -1898,9 +1965,10 @@ class SellPosController extends Controller
                     $output = ['success' => 1, 'receipt' => $receipt];
                 }
             } catch (\Exception $e) {
-                \Log::emergency('File:'.$e->getFile().'Line:'.$e->getLine().'Message:'.$e->getMessage());
+                \Log::emergency('File:' . $e->getFile() . 'Line:' . $e->getLine() . 'Message:' . $e->getMessage());
 
-                $output = ['success' => 0,
+                $output = [
+                    'success' => 0,
                     'msg' => trans('messages.something_went_wrong'),
                 ];
             }
@@ -1946,21 +2014,21 @@ class SellPosController extends Controller
                         }
                     }
                 )
-                        ->where('p.business_id', $business_id)
-                        ->where('p.type', '!=', 'modifier')
-                        ->where('p.is_inactive', 0)
-                        ->where('p.not_for_selling', 0)
-                        //Hide products not available in the selected location
-                        ->where(function ($q) use ($location_id) {
-                            $q->where('pl.location_id', $location_id);
-                        });
+                ->where('p.business_id', $business_id)
+                ->where('p.type', '!=', 'modifier')
+                ->where('p.is_inactive', 0)
+                ->where('p.not_for_selling', 0)
+                //Hide products not available in the selected location
+                ->where(function ($q) use ($location_id) {
+                    $q->where('pl.location_id', $location_id);
+                });
 
             //Include search
             if (! empty($term)) {
                 $products->where(function ($query) use ($term) {
-                    $query->where('p.name', 'like', '%'.$term.'%');
-                    $query->orWhere('sku', 'like', '%'.$term.'%');
-                    $query->orWhere('sub_sku', 'like', '%'.$term.'%');
+                    $query->where('p.name', 'like', '%' . $term . '%');
+                    $query->orWhere('sku', 'like', '%' . $term . '%');
+                    $query->orWhere('sub_sku', 'like', '%' . $term . '%');
                 });
             }
 
@@ -2004,15 +2072,15 @@ class SellPosController extends Controller
                 'variations.default_sell_price as selling_price',
                 'variations.sub_sku'
             )
-            ->with(['media', 'group_prices'])
-            ->orderBy('p.name', 'asc')
-            ->paginate(50);
+                ->with(['media', 'group_prices'])
+                ->orderBy('p.name', 'asc')
+                ->paginate(50);
 
             $price_groups = SellingPriceGroup::where('business_id', $business_id)->active()->pluck('name', 'id');
 
             $allowed_group_prices = [];
             foreach ($price_groups as $key => $value) {
-                if (auth()->user()->can('selling_price_group.'.$key)) {
+                if (auth()->user()->can('selling_price_group.' . $key)) {
                     $allowed_group_prices[$key] = $value;
                 }
             }
@@ -2020,7 +2088,7 @@ class SellPosController extends Controller
             $show_prices = ! empty($pos_settings['show_pricing_on_product_sugesstion']);
 
             return view('sale_pos.partials.product_list')
-                    ->with(compact('products', 'allowed_group_prices', 'show_prices'));
+                ->with(compact('products', 'allowed_group_prices', 'show_prices'));
         }
     }
 
@@ -2039,11 +2107,11 @@ class SellPosController extends Controller
         if (request()->ajax()) {
             $business_id = request()->session()->get('user.business_id');
             $transaction = Transaction::where('business_id', $business_id)
-                                   ->findorfail($id);
+                ->findorfail($id);
             $url = $this->transactionUtil->getInvoiceUrl($id, $business_id);
 
             return view('sale_pos.partials.invoice_url_modal')
-                    ->with(compact('transaction', 'url'));
+                ->with(compact('transaction', 'url'));
         }
     }
 
@@ -2067,10 +2135,10 @@ class SellPosController extends Controller
                 $payment_link = $this->transactionUtil->getInvoicePaymentLink($transaction->id, $transaction->business_id);
             }
 
-            $title = $transaction->business->name.' | '.$transaction->invoice_no;
+            $title = $transaction->business->name . ' | ' . $transaction->invoice_no;
 
             return view('sale_pos.partials.show_invoice')
-                    ->with(compact('receipt', 'title', 'payment_link'));
+                ->with(compact('receipt', 'title', 'payment_link'));
         } else {
             exit(__('messages.something_went_wrong'));
         }
@@ -2090,7 +2158,7 @@ class SellPosController extends Controller
         $pos_settings = empty($business->pos_settings) ? $this->businessUtil->defaultPosSettings() : json_decode($business->pos_settings, true);
 
         if (! empty($transaction) && $transaction->status == 'final' && ! empty($pos_settings['enable_payment_link'])) {
-            $title = $transaction->business->name.' | '.$transaction->invoice_no;
+            $title = $transaction->business->name . ' | ' . $transaction->invoice_no;
             $paid_amount = $this->transactionUtil->getTotalPaid($transaction->id);
             $total_payable = $transaction->final_total - $paid_amount;
 
@@ -2100,7 +2168,7 @@ class SellPosController extends Controller
             $total_paid = $this->transactionUtil->num_f($paid_amount, true, $business_details);
 
             return view('sale_pos.partials.guest_payment_form')
-                    ->with(compact('transaction', 'title', 'pos_settings', 'total_payable', 'total_payable_formatted', 'date_formatted', 'total_amount', 'total_paid', 'business_details'));
+                ->with(compact('transaction', 'title', 'pos_settings', 'total_payable', 'total_payable_formatted', 'date_formatted', 'total_amount', 'total_paid', 'business_details'));
         } else {
             exit(__('messages.something_went_wrong'));
         }
@@ -2156,7 +2224,7 @@ class SellPosController extends Controller
             $paid_amount = $this->transactionUtil->getTotalPaid($transaction->id);
             $total_payable = $transaction->final_total - $paid_amount;
 
-            $pay_function = 'pay_'.$request->gateway;
+            $pay_function = 'pay_' . $request->gateway;
 
             $payment_id = $this->$pay_function($transaction, $total_payable, $request);
 
@@ -2198,7 +2266,7 @@ class SellPosController extends Controller
             }
         } catch (\Exception $e) {
             DB::rollBack();
-            \Log::emergency('File:'.$e->getFile().'Line:'.$e->getLine().'Message:'.$e->getMessage());
+            \Log::emergency('File:' . $e->getFile() . 'Line:' . $e->getLine() . 'Message:' . $e->getMessage());
             $output = [
                 'success' => 0,
                 'msg' => __('messages.something_went_wrong'),
@@ -2260,7 +2328,7 @@ class SellPosController extends Controller
                 $start = request()->start_date;
                 $end = request()->end_date;
                 $sells->whereDate('transactions.transaction_date', '>=', $start)
-                            ->whereDate('transactions.transaction_date', '<=', $end);
+                    ->whereDate('transactions.transaction_date', '<=', $end);
             }
             if (! empty(request()->contact_id)) {
                 $sells->where('transactions.contact_id', request()->contact_id);
@@ -2275,16 +2343,16 @@ class SellPosController extends Controller
                             $link_text = ! empty($row->recur_stopped_on) ? __('lang_v1.start_subscription') : __('lang_v1.stop_subscription');
                             $link_class = ! empty($row->recur_stopped_on) ? 'btn-success' : 'btn-danger';
 
-                            $html .= '<a href="'.action([\App\Http\Controllers\SellPosController::class, 'toggleRecurringInvoices'], [$row->id]).'" class="toggle_recurring_invoice btn btn-xs '.$link_class.'"><i class="fa fa-power-off"></i> '.$link_text.'</a>';
+                            $html .= '<a href="' . action([\App\Http\Controllers\SellPosController::class, 'toggleRecurringInvoices'], [$row->id]) . '" class="toggle_recurring_invoice btn btn-xs ' . $link_class . '"><i class="fa fa-power-off"></i> ' . $link_text . '</a>';
 
                             if ($row->is_direct_sale == 0) {
-                                $html .= '<a target="_blank" class="btn btn-xs btn-primary" href="'.action([\App\Http\Controllers\SellPosController::class, 'edit'], [$row->id]).'"><i class="glyphicon glyphicon-edit"></i> '.__('messages.edit').'</a>';
+                                $html .= '<a target="_blank" class="btn btn-xs btn-primary" href="' . action([\App\Http\Controllers\SellPosController::class, 'edit'], [$row->id]) . '"><i class="glyphicon glyphicon-edit"></i> ' . __('messages.edit') . '</a>';
                             } else {
-                                $html .= '<a target="_blank" class="btn btn-xs btn-primary" href="'.action([\App\Http\Controllers\SellController::class, 'edit'], [$row->id]).'"><i class="glyphicon glyphicon-edit"></i> '.__('messages.edit').'</a>';
+                                $html .= '<a target="_blank" class="btn btn-xs btn-primary" href="' . action([\App\Http\Controllers\SellController::class, 'edit'], [$row->id]) . '"><i class="glyphicon glyphicon-edit"></i> ' . __('messages.edit') . '</a>';
                             }
 
                             if (auth()->user()->can('direct_sell.delete') || auth()->user()->can('sell.delete')) {
-                                $html .= '&nbsp;<a href="'.action([\App\Http\Controllers\SellPosController::class, 'destroy'], [$row->id]).'" class="delete-sale btn btn-xs btn-danger"><i class="fas fa-trash"></i> '.__('messages.delete').'</a>';
+                                $html .= '&nbsp;<a href="' . action([\App\Http\Controllers\SellPosController::class, 'destroy'], [$row->id]) . '" class="delete-sale btn btn-xs btn-danger"><i class="fas fa-trash"></i> ' . __('messages.delete') . '</a>';
                             }
                         }
 
@@ -2294,12 +2362,12 @@ class SellPosController extends Controller
                 ->removeColumn('id')
                 ->editColumn('transaction_date', '{{@format_date($transaction_date)}}')
                 ->editColumn('recur_interval', function ($row) {
-                    $type = $row->recur_interval == 1 ? Str::singular(__('lang_v1.'.$row->recur_interval_type)) : __('lang_v1.'.$row->recur_interval_type);
-                    $recur_interval = $row->recur_interval.$type;
+                    $type = $row->recur_interval == 1 ? Str::singular(__('lang_v1.' . $row->recur_interval_type)) : __('lang_v1.' . $row->recur_interval_type);
+                    $recur_interval = $row->recur_interval . $type;
 
                     if ($row->recur_interval_type == 'months' && ! empty($row->subscription_repeat_on)) {
-                        $recur_interval .= '<br><small class="text-muted">'.
-                        __('lang_v1.repeat_on').': '.str_ordinal($row->subscription_repeat_on);
+                        $recur_interval .= '<br><small class="text-muted">' .
+                            __('lang_v1.repeat_on') . ': ' . str_ordinal($row->subscription_repeat_on);
                     }
 
                     return $recur_interval;
@@ -2316,13 +2384,13 @@ class SellPosController extends Controller
                     $html = '';
                     $count = 0;
                     if (! empty($invoices)) {
-                        $imploded_invoices = '<span class="label bg-info">'.implode('</span>, <span class="label bg-info">', $invoices).'</span>';
+                        $imploded_invoices = '<span class="label bg-info">' . implode('</span>, <span class="label bg-info">', $invoices) . '</span>';
                         $count = count($invoices);
-                        $html .= '<small>'.$imploded_invoices.'</small>';
+                        $html .= '<small>' . $imploded_invoices . '</small>';
                     }
                     if ($count > 0) {
-                        $html .= '<br><small class="text-muted">'.
-                    __('sale.total').': '.$count.'</small>';
+                        $html .= '<br><small class="text-muted">' .
+                            __('sale.total') . ': ' . $count . '</small>';
                     }
 
                     return $html;
@@ -2345,7 +2413,7 @@ class SellPosController extends Controller
                         } elseif ($row->recur_interval_type == 'months') {
                             if (! empty($row->subscription_repeat_on)) {
                                 $last_generated_string = $last_generated->format('Y-m');
-                                $last_generated = \Carbon::parse($last_generated_string.'-'.$row->subscription_repeat_on);
+                                $last_generated = \Carbon::parse($last_generated_string . '-' . $row->subscription_repeat_on);
                             }
 
                             $upcoming_invoice = $last_generated->addMonths($row->recur_interval);
@@ -2380,9 +2448,9 @@ class SellPosController extends Controller
         try {
             $business_id = request()->session()->get('user.business_id');
             $transaction = Transaction::where('business_id', $business_id)
-                            ->where('type', 'sell')
-                            ->where('is_recurring', 1)
-                            ->findorfail($id);
+                ->where('type', 'sell')
+                ->where('is_recurring', 1)
+                ->findorfail($id);
 
             if (empty($transaction->recur_stopped_on)) {
                 $transaction->recur_stopped_on = \Carbon::now();
@@ -2391,13 +2459,15 @@ class SellPosController extends Controller
             }
             $transaction->save();
 
-            $output = ['success' => 1,
+            $output = [
+                'success' => 1,
                 'msg' => trans('lang_v1.updated_success'),
             ];
         } catch (\Exception $e) {
-            \Log::emergency('File:'.$e->getFile().'Line:'.$e->getLine().'Message:'.$e->getMessage());
+            \Log::emergency('File:' . $e->getFile() . 'Line:' . $e->getLine() . 'Message:' . $e->getMessage());
 
-            $output = ['success' => 0,
+            $output = [
+                'success' => 0,
                 'msg' => trans('messages.something_went_wrong'),
             ];
         }
@@ -2446,7 +2516,7 @@ class SellPosController extends Controller
                 if ($variation_details->product->enable_stock == 1) {
                     if (empty($variation_details->variation_location_details[0]) || $variation_details->variation_location_details[0]->qty_available < $input['products'][$variation_details->id]['quantity']) {
                         $is_valid = false;
-                        $error_messages[] = 'Only '.$variation_details->variation_location_details[0]->qty_available.' '.$variation_details->product->unit->short_name.' of '.$input['products'][$variation_details->id]['product_name'].' available';
+                        $error_messages[] = 'Only ' . $variation_details->variation_location_details[0]->qty_available . ' ' . $variation_details->product->unit->short_name . ' of ' . $input['products'][$variation_details->id]['product_name'] . ' available';
                     }
                 }
 
@@ -2483,8 +2553,8 @@ class SellPosController extends Controller
             ];
 
             $customer = Contact::where('business_id', $business_id)
-                            ->whereIn('type', ['customer', 'both'])
-                            ->find($input['customer_id']);
+                ->whereIn('type', ['customer', 'both'])
+                ->find($input['customer_id']);
 
             $order_data = [
                 'business_id' => $business_id,
@@ -2547,7 +2617,7 @@ class SellPosController extends Controller
         } catch (\Exception $e) {
             DB::rollBack();
 
-            \Log::emergency('File:'.$e->getFile().'Line:'.$e->getLine().'Message:'.$e->getMessage());
+            \Log::emergency('File:' . $e->getFile() . 'Line:' . $e->getLine() . 'Message:' . $e->getMessage());
             $msg = trans('messages.something_went_wrong');
 
             if (get_class($e) == \App\Exceptions\PurchaseSellMismatch::class) {
@@ -2558,7 +2628,8 @@ class SellPosController extends Controller
                 $msg = $e->getMessage();
             }
 
-            $output = ['success' => 0,
+            $output = [
+                'success' => 0,
                 'error_messages' => [$msg],
             ];
         }
@@ -2569,15 +2640,15 @@ class SellPosController extends Controller
     private function getVariationsDetails($business_id, $location_id, $variation_ids)
     {
         $variation_details = Variation::whereIn('id', $variation_ids)
-                            ->with([
-                                'product' => function ($q) use ($business_id) {
-                                    $q->where('business_id', $business_id);
-                                },
-                                'product.unit',
-                                'variation_location_details' => function ($q) use ($location_id) {
-                                    $q->where('location_id', $location_id);
-                                },
-                            ])->get();
+            ->with([
+                'product' => function ($q) use ($business_id) {
+                    $q->where('business_id', $business_id);
+                },
+                'product.unit',
+                'variation_location_details' => function ($q) use ($location_id) {
+                    $q->where('location_id', $location_id);
+                },
+            ])->get();
 
         return $variation_details;
     }
@@ -2590,11 +2661,11 @@ class SellPosController extends Controller
         $business_id = $request->session()->get('user.business_id');
 
         $types_of_service = TypesOfService::where('business_id', $business_id)
-                                        ->where('id', $types_of_service_id)
-                                        ->first();
+            ->where('id', $types_of_service_id)
+            ->first();
 
         $price_group_id = ! empty($types_of_service->location_price_group[$location_id])
-                ? $types_of_service->location_price_group[$location_id] : '';
+            ? $types_of_service->location_price_group[$location_id] : '';
         $price_group_name = '';
 
         if (! empty($price_group_id)) {
@@ -2603,7 +2674,7 @@ class SellPosController extends Controller
         }
 
         $modal_html = view('types_of_service.pos_form_modal')
-                    ->with(compact('types_of_service'))->render();
+            ->with(compact('types_of_service'))->render();
 
         return $this->respond([
             'price_group_id' => $price_group_id,
@@ -2648,7 +2719,7 @@ class SellPosController extends Controller
             $qty_int = substr($scale_barcode, $scale_setting['product_sku_length'] + 1, $scale_setting['qty_length'] + 1);
 
             //Get quantity decimal
-            $qty_decimal = '0.'.substr($scale_barcode, $scale_setting['product_sku_length'] + $scale_setting['qty_length'] + 2, $scale_setting['qty_length_decimal'] + 1);
+            $qty_decimal = '0.' . substr($scale_barcode, $scale_setting['product_sku_length'] + $scale_setting['qty_length'] + 2, $scale_setting['qty_length_decimal'] + 1);
 
             $qty = (float) $qty_int + (float) $qty_decimal;
 
@@ -2656,7 +2727,8 @@ class SellPosController extends Controller
             $result = $this->productUtil->filterProduct($business_id, $sku, null, false, null, [], ['sub_sku'], false, 'exact')->first();
 
             if (! empty($result)) {
-                return ['variation_id' => $result->variation_id,
+                return [
+                    'variation_id' => $result->variation_id,
                     'qty' => $qty,
                     'success' => true,
                 ];
@@ -2697,13 +2769,15 @@ class SellPosController extends Controller
         try {
             $business_id = request()->session()->get('user.business_id');
 
-            $transaction = Transaction::with(['sell_lines',
+            $transaction = Transaction::with([
+                'sell_lines',
                 'sell_lines.product',
                 'sell_lines.variations',
-                'contact', ])
-                            ->where('business_id', $business_id)
-                            ->where('status', 'draft')
-                            ->findOrFail($id);
+                'contact',
+            ])
+                ->where('business_id', $business_id)
+                ->where('status', 'draft')
+                ->findOrFail($id);
 
             $transaction_before = $transaction->replicate();
             $is_direct_sale = $transaction->is_direct_sale;
@@ -2717,13 +2791,14 @@ class SellPosController extends Controller
 
             if ($is_credit_limit_exeeded !== false) {
                 $credit_limit_amount = $this->transactionUtil->num_f($is_credit_limit_exeeded, true);
-                $output = ['success' => 0,
+                $output = [
+                    'success' => 0,
                     'msg' => __('lang_v1.cutomer_credit_limit_exeeded', ['credit_limit' => $credit_limit_amount]),
                 ];
 
                 return redirect()
-                        ->back()
-                        ->with('status', $output);
+                    ->back()
+                    ->with('status', $output);
             }
 
             DB::beginTransaction();
@@ -2784,7 +2859,8 @@ class SellPosController extends Controller
             $business_details = $this->businessUtil->getDetails($business_id);
             $pos_settings = empty($business_details->pos_settings) ? $this->businessUtil->defaultPosSettings() : json_decode($business_details->pos_settings, true);
 
-            $business = ['id' => $business_id,
+            $business = [
+                'id' => $business_id,
                 'accounting_method' => request()->session()->get('business.accounting_method'),
                 'location_id' => $transaction->location_id,
                 'pos_settings' => $pos_settings,
@@ -2793,7 +2869,7 @@ class SellPosController extends Controller
             try {
                 $this->transactionUtil->mapPurchaseSell($business, $transaction->sell_lines, 'purchase');
             } catch (\Exception $e) {
-                \Log::emergency('File:'.$e->getFile().'Line:'.$e->getLine().'Message:'.$e->getMessage());
+                \Log::emergency('File:' . $e->getFile() . 'Line:' . $e->getLine() . 'Message:' . $e->getMessage());
                 $msg = trans('messages.something_went_wrong');
 
                 if (get_class($e) == \App\Exceptions\PurchaseSellMismatch::class) {
@@ -2804,7 +2880,8 @@ class SellPosController extends Controller
                     $msg = $e->getMessage();
                 }
 
-                $output = ['success' => 0,
+                $output = [
+                    'success' => 0,
                     'msg' => $msg,
                 ];
 
@@ -2823,7 +2900,7 @@ class SellPosController extends Controller
             $output = ['success' => 1, 'msg' => __('lang_v1.converted_to_invoice_successfully', ['invoice_no' => $transaction->invoice_no])];
         } catch (Exception $e) {
             DB::rollBack();
-            \Log::emergency('File:'.$e->getFile().'Line:'.$e->getLine().'Message:'.$e->getMessage());
+            \Log::emergency('File:' . $e->getFile() . 'Line:' . $e->getLine() . 'Message:' . $e->getMessage());
             $msg = trans('messages.something_went_wrong');
 
             if (get_class($e) == \App\Exceptions\PurchaseSellMismatch::class) {
@@ -2834,14 +2911,15 @@ class SellPosController extends Controller
                 $msg = $e->getMessage();
             }
 
-            $output = ['success' => 0,
+            $output = [
+                'success' => 0,
                 'msg' => $msg,
             ];
         }
 
         return redirect()
-                ->action([\App\Http\Controllers\SellController::class, 'index'])
-                ->with('status', $output);
+            ->action([\App\Http\Controllers\SellController::class, 'index'])
+            ->with('status', $output);
     }
 
     /**
@@ -2857,8 +2935,8 @@ class SellPosController extends Controller
             $business_id = request()->session()->get('user.business_id');
 
             $transaction = Transaction::where('business_id', $business_id)
-                            ->where('status', 'draft')
-                            ->findOrFail($id);
+                ->where('status', 'draft')
+                ->findOrFail($id);
 
             $transaction_before = $transaction->replicate();
 
@@ -2869,9 +2947,10 @@ class SellPosController extends Controller
 
             $output = ['success' => 1, 'msg' => __('lang_v1.converted_to_proforma_successfully')];
         } catch (Exception $e) {
-            \Log::emergency('File:'.$e->getFile().'Line:'.$e->getLine().'Message:'.$e->getMessage());
+            \Log::emergency('File:' . $e->getFile() . 'Line:' . $e->getLine() . 'Message:' . $e->getMessage());
 
-            $output = ['success' => 0,
+            $output = [
+                'success' => 0,
                 'msg' => trans('messages.something_went_wrong'),
             ];
         }
@@ -2893,20 +2972,23 @@ class SellPosController extends Controller
             $business_id = request()->session()->get('user.business_id');
 
             $transaction = Transaction::where('business_id', $business_id)
-                            ->where('sub_status', 'quotation')
-                            ->findOrFail($id);
+                ->where('sub_status', 'quotation')
+                ->findOrFail($id);
 
             DB::beginTransaction();
             $quotation = $transaction->replicate();
 
             $quotation->transaction_date = \Carbon::now()->format('Y-m-d H:i:s');
-            $quotation->invoice_no = $this->transactionUtil->getInvoiceNumber($business_id, 'draft', 
-            $transaction->location_id);
+            $quotation->invoice_no = $this->transactionUtil->getInvoiceNumber(
+                $business_id,
+                'draft',
+                $transaction->location_id
+            );
             $quotation->save();
 
             $sell_lines = TransactionSellLine::where('transaction_id', $transaction->id)->get();
             $new_sell_lines = [];
-            foreach($sell_lines as $sell_line) {
+            foreach ($sell_lines as $sell_line) {
                 $sl = $sell_line->replicate();
                 $sl->transaction_id = $quotation->id;
 
@@ -2916,23 +2998,23 @@ class SellPosController extends Controller
             $quotation->sell_lines()->saveMany($new_sell_lines);
 
             DB::commit();
-                        
-            $output = ['success' => 1, 'msg' => __('lang_v1.converted_to_proforma_successfully')];
 
+            $output = ['success' => 1, 'msg' => __('lang_v1.converted_to_proforma_successfully')];
         } catch (Exception $e) {
             DB::rollBack();
 
-            \Log::emergency("File:" . $e->getFile(). "Line:" . $e->getLine(). "Message:" . $e->getMessage());
+            \Log::emergency("File:" . $e->getFile() . "Line:" . $e->getLine() . "Message:" . $e->getMessage());
 
-            $output = ['success' => 0,
-                            'msg' => trans("messages.something_went_wrong")
-                        ];
+            $output = [
+                'success' => 0,
+                'msg' => trans("messages.something_went_wrong")
+            ];
         }
 
         return redirect()->action([\App\Http\Controllers\SellController::class, 'getQuotations']);
     }
 
-     /**
+    /**
      * download pdf for given transaction
      */
     public function downloadPdf($id)
@@ -2954,11 +3036,12 @@ class SellPosController extends Controller
         }
 
         //Generate pdf
-        $body = view('sale_pos.receipts.'.$blade_file)
-                    ->with(compact('receipt_details', 'location_details', 'is_email_attachment'))
-                    ->render();
+        $body = view('sale_pos.receipts.' . $blade_file)
+            ->with(compact('receipt_details', 'location_details', 'is_email_attachment'))
+            ->render();
 
-        $mpdf = new \Mpdf\Mpdf(['tempDir' => public_path('uploads/temp'),
+        $mpdf = new \Mpdf\Mpdf([
+            'tempDir' => public_path('uploads/temp'),
             'mode' => 'utf-8',
             'autoScriptToLang' => true,
             'autoLangToFont' => true,
@@ -2972,9 +3055,9 @@ class SellPosController extends Controller
         $mpdf->useSubstitutions = true;
         $mpdf->SetWatermarkText($receipt_details->business_name, 0.1);
         $mpdf->showWatermarkText = true;
-        $mpdf->SetTitle('INVOICE-'.$receipt_details->invoice_no.'.pdf');
+        $mpdf->SetTitle('INVOICE-' . $receipt_details->invoice_no . '.pdf');
         $mpdf->WriteHTML($body);
-        $mpdf->Output('INVOICE-'.$receipt_details->invoice_no.'.pdf', 'I');
+        $mpdf->Output('INVOICE-' . $receipt_details->invoice_no . '.pdf', 'I');
     }
 
     /**
@@ -2994,10 +3077,11 @@ class SellPosController extends Controller
 
         //Generate pdf
         $body = view('sale_pos.receipts.download_quotation_pdf')
-                    ->with(compact('receipt_details', 'location_details', 'sub_status'))
-                    ->render();
+            ->with(compact('receipt_details', 'location_details', 'sub_status'))
+            ->render();
         $pdf_name = (! empty($sub_status) && $sub_status == 'proforma') ? __('lang_v1.proforma_invoice') : 'QUOTATION';
-        $mpdf = new \Mpdf\Mpdf(['tempDir' => public_path('uploads/temp'),
+        $mpdf = new \Mpdf\Mpdf([
+            'tempDir' => public_path('uploads/temp'),
             'mode' => 'utf-8',
             'autoScriptToLang' => true,
             'autoLangToFont' => true,
@@ -3011,9 +3095,9 @@ class SellPosController extends Controller
         $mpdf->useSubstitutions = true;
         $mpdf->SetWatermarkText($receipt_details->business_name, 0.1);
         $mpdf->showWatermarkText = true;
-        $mpdf->SetTitle($pdf_name.'-'.$receipt_details->invoice_no.'.pdf');
+        $mpdf->SetTitle($pdf_name . '-' . $receipt_details->invoice_no . '.pdf');
         $mpdf->WriteHTML($body);
-        $mpdf->Output($pdf_name.'-'.$receipt_details->invoice_no.'.pdf', 'I');
+        $mpdf->Output($pdf_name . '-' . $receipt_details->invoice_no . '.pdf', 'I');
     }
 
     /**
@@ -3033,10 +3117,11 @@ class SellPosController extends Controller
 
         //Generate pdf
         $body = view('sale_pos.receipts.download_packing_list_pdf')
-                    ->with(compact('receipt_details', 'location_details'))
-                    ->render();
+            ->with(compact('receipt_details', 'location_details'))
+            ->render();
 
-        $mpdf = new \Mpdf\Mpdf(['tempDir' => public_path('uploads/temp'),
+        $mpdf = new \Mpdf\Mpdf([
+            'tempDir' => public_path('uploads/temp'),
             'mode' => 'utf-8',
             'autoScriptToLang' => true,
             'autoLangToFont' => true,
@@ -3050,9 +3135,9 @@ class SellPosController extends Controller
         $mpdf->useSubstitutions = true;
         $mpdf->SetWatermarkText($receipt_details->business_name, 0.1);
         $mpdf->showWatermarkText = true;
-        $mpdf->SetTitle('PACKINGSLIP-'.$receipt_details->invoice_no.'.pdf');
+        $mpdf->SetTitle('PACKINGSLIP-' . $receipt_details->invoice_no . '.pdf');
         $mpdf->WriteHTML($body);
-        $mpdf->Output('PACKINGSLIP-'.$receipt_details->invoice_no.'.pdf', 'I');
+        $mpdf->Output('PACKINGSLIP-' . $receipt_details->invoice_no . '.pdf', 'I');
     }
 
     public function showServiceStaffAvailibility()
@@ -3063,7 +3148,7 @@ class SellPosController extends Controller
         $service_staffs = $this->productUtil->getServiceStaff($business_id, $location_id);
 
         return view('sale_pos.partials.service_staff_availability_modal')
-                    ->with(compact('service_staffs'));
+            ->with(compact('service_staffs'));
     }
 
     public function pauseResumeServiceStaffTimer($user_id)
@@ -3086,7 +3171,7 @@ class SellPosController extends Controller
     public function markAsAvailable($user_id)
     {
         $service_staff = User::where('id', $user_id)
-                            ->update(['paused_at' => null, 'available_at' => null]);
+            ->update(['paused_at' => null, 'available_at' => null]);
 
         return ['success' => true];
     }

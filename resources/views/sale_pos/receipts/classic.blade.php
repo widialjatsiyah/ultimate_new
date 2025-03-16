@@ -1,6 +1,6 @@
 <!-- business information here -->
 
-<div class="row" style="color: #000000 !important;">
+<div class="row header" style="color: #000000 !important; ">
 		<!-- Logo -->
 		@if(empty($receipt_details->letter_head))
 			@if(!empty($receipt_details->logo))
@@ -287,9 +287,9 @@
 				$p_width -= 10;
 			@endphp
 		@endif
-		<table class="table table-responsive table-slim">
+		<table class="table-responsive table-slim">
 			<thead>
-				<tr>
+				<tr style="border-bottom : 1px solid #000">
 					<th width="{{$p_width}}%">{{$receipt_details->table_product_label}}</th>
 					<th class="text-right" width="15%">{{$receipt_details->table_qty_label}}</th>
 					<th class="text-right" width="15%">{{$receipt_details->table_unit_price_label}}</th>
@@ -304,7 +304,7 @@
 			</thead>
 			<tbody>
 				@forelse($receipt_details->lines as $line)
-					<tr>
+					<tr style="border-bottom : 1px solid #000">
 						<td>
 							@if(!empty($line['image']))
 								<img src="{{$line['image']}}" alt="Image" width="50" style="float: left; margin-right: 8px;">
@@ -402,7 +402,7 @@
 	<div class="col-md-12"><hr/></div>
 	<div class="col-xs-6">
 
-		<table class="table table-slim">
+		<table class="table-slim">
 
 			@if(!empty($receipt_details->payments))
 				@foreach($receipt_details->payments as $payment)
@@ -453,11 +453,11 @@
 
 	<div class="col-xs-6">
         <div class="table-responsive">
-          	<table class="table table-slim">
+          	<table class="table-slim">
 				<tbody>
 					@if(!empty($receipt_details->total_quantity_label))
 						<tr>
-							<th style="width:70%">
+							<th style="width:40%">
 								{!! $receipt_details->total_quantity_label !!}
 							</th>
 							<td class="text-right">
@@ -468,7 +468,7 @@
 
 					@if(!empty($receipt_details->total_items_label))
 						<tr>
-							<th style="width:70%">
+							<th style="width:40%">
 								{!! $receipt_details->total_items_label !!}
 							</th>
 							<td class="text-right">
@@ -477,7 +477,7 @@
 						</tr>
 					@endif
 					<tr>
-						<th style="width:70%">
+						<th style="width:40%">
 							{!! $receipt_details->subtotal_label !!}
 						</th>
 						<td class="text-right">
@@ -486,7 +486,7 @@
 					</tr>
 					@if(!empty($receipt_details->total_exempt_uf))
 					<tr>
-						<th style="width:70%">
+						<th style="width:40%">
 							@lang('lang_v1.exempt')
 						</th>
 						<td class="text-right">
@@ -497,7 +497,7 @@
 					<!-- Shipping Charges -->
 					@if(!empty($receipt_details->shipping_charges))
 						<tr>
-							<th style="width:70%">
+							<th style="width:40%">
 								{!! $receipt_details->shipping_charges_label !!}
 							</th>
 							<td class="text-right">
@@ -508,7 +508,7 @@
 
 					@if(!empty($receipt_details->packing_charge))
 						<tr>
-							<th style="width:70%">
+							<th style="width:40%">
 								{!! $receipt_details->packing_charge_label !!}
 							</th>
 							<td class="text-right">
@@ -613,7 +613,7 @@
 	    @if(empty($receipt_details->hide_price) && !empty($receipt_details->tax_summary_label) )
 	        <!-- tax -->
 	        @if(!empty($receipt_details->taxes))
-	        	<table class="table table-slim table-bordered">
+	        	<table class="table-slim table-bordered">
 	        		<tr>
 	        			<th colspan="2" class="text-center">{{$receipt_details->tax_summary_label}}</th>
 	        		</tr>
@@ -654,3 +654,21 @@
 		</div>
 	@endif
 </div>
+
+
+<style type="text/css">
+@media print {
+	
+	* {
+		font-family: "Courier New"; 
+    	word-break: break-all;
+    	line-height : 95%;
+		font-weight: bolder;
+	}
+	.f-8 {
+		font-size: 9px !important;
+	}
+	h2, h3 {
+	    	font-family: "Courier New"; 
+	}
+</style>

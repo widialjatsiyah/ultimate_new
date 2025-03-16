@@ -60,6 +60,7 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\VariationTemplateController;
 use App\Http\Controllers\WarrantyController;
 use App\Http\Controllers\ReportdayController;
+use App\Http\Controllers\MobileController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -80,6 +81,8 @@ Route::middleware(['setData'])->group(function () {
     //     return view('welcome');
     // });
     Route::get('/', [App\Http\Controllers\Auth\LoginController::class, 'showLoginForm'])->name('index');
+    Route::get('/login_mobile', [App\Http\Controllers\Auth\LoginController::class, 'showLoginForm_mobile'])->name('login_mobile');
+    Route::post('/auth_mobile', [App\Http\Controllers\Auth\LoginController::class, 'AuthMobile'])->name('auth_mobile');
     Auth::routes();
 
     Route::get('/business/register', [BusinessController::class, 'getRegister'])->name('business.getRegister');
@@ -166,6 +169,12 @@ Route::middleware(['setData', 'auth', 'SetSessionData', 'language', 'timezone', 
     Route::get('/products/view-product-group-price/{id}', [ProductController::class, 'viewGroupPrice']);
     Route::get('/products/add-selling-prices/{id}', [ProductController::class, 'addSellingPrices']);
     Route::post('/products/save-selling-prices', [ProductController::class, 'saveSellingPrices']);
+    
+    
+          // Tambahan  
+    Route::post('/products/save-selling-prices-satuan', [ProductController::class, 'saveSellingPricesSatuan']);
+    Route::get('/products/delete-satuan/{id}', [ProductController::class, 'deleteSatuan']);
+
     Route::post('/products/mass-delete', [ProductController::class, 'massDestroy']);
     Route::get('/products/view/{id}', [ProductController::class, 'view']);
     Route::get('/products/list', [ProductController::class, 'getProducts']);
@@ -359,10 +368,18 @@ Route::middleware(['setData', 'auth', 'SetSessionData', 'language', 'timezone', 
     Route::resource('customer-group', CustomerGroupController::class);
 
     //Import opening stock
+    
+    Route::get('/import-opening-stock/call-stock', [ImportOpeningStockController::class, 'callStockSo']);
     Route::get('/import-opening-stock', [ImportOpeningStockController::class, 'index']);
     Route::post('/import-opening-stock/store', [ImportOpeningStockController::class, 'store']);
+    
+    Route::get('/import-opening-stock/import-delete-products', [ImportOpeningStockController::class, 'importDeleteProductIndex']);
+    Route::post('/import-opening-stock/import-delete-products', [ImportOpeningStockController::class, 'importDeleteProduct']);
+
 
     //Sell return
+    
+    Route::get('validate-staff-pin/{pin_staff}', [SellReturnController::class, 'validateStaffPinn']);
     Route::get('validate-invoice-to-return/{invoice_no}', [SellReturnController::class, 'validateInvoiceToReturn']);
     Route::resource('sell-return', SellReturnController::class);
     Route::get('sell-return/get-product-row', [SellReturnController::class, 'getProductRow']);
@@ -478,6 +495,11 @@ Route::middleware(['setData', 'auth', 'SetSessionData', 'language', 'timezone', 
     Route::resource('note-documents', DocumentAndNoteController::class);
     Route::resource('purchase-order', PurchaseOrderController::class);
     Route::get('get-purchase-orders/{contact_id}', [PurchaseOrderController::class, 'getPurchaseOrders']);
+    
+    
+    Route::get('get-sells-orders', [PurchaseOrderController::class, 'getSellsOrders']);
+    Route::get('get-sells-order-lines/{sells_id}', [PurchaseController::class, 'getSellsOrderLines']);
+    
     Route::get('get-purchase-order-lines/{purchase_order_id}', [PurchaseController::class, 'getPurchaseOrderLines']);
     Route::get('edit-purchase-orders/{id}/status', [PurchaseOrderController::class, 'getEditPurchaseOrderStatus']);
     Route::put('update-purchase-orders/{id}/status', [PurchaseOrderController::class, 'postEditPurchaseOrderStatus']);
@@ -502,7 +524,8 @@ Route::middleware(['setData', 'auth', 'SetSessionData', 'language', 'timezone', 
 
 //common route
 Route::middleware(['auth'])->group(function () {
-    Route::get('/logout', [App\Http\Controllers\Auth\LoginController::class, 'logout'])->name('logout');
+    Route::get('/logout/{id}', [App\Http\Controllers\Auth\LoginController::class, 'logout'])->name('logout');
+    
 });
 
 Route::middleware(['setData', 'auth', 'SetSessionData', 'language', 'timezone'])->group(function () {
@@ -520,4 +543,29 @@ Route::middleware(['setData', 'auth', 'SetSessionData', 'language', 'timezone'])
         ->name('packing.downloadPdf');
     Route::get('/sells/invoice-url/{id}', [SellPosController::class, 'showInvoiceUrl']);
     Route::get('/show-notification/{id}', [HomeController::class, 'showNotification']);
+
+
+    // Mobile 
+    Route::get('/home-mobile', [MobileController::class, 'index']);
+    Route::get('/home-mobile/get-totals', [MobileController::class, 'getTotals']);
+    
+    Route::get('/home-mobile/profit-loss', [MobileController::class, 'profitLoss']);
+    Route::get('/grafik-mobile', [MobileController::class, 'grafikMobile']);
+    Route::get('/activity-log-mobile', [MobileController::class, 'activityLogMobile']);
+    // Aktivitas
+    Route::get('/activity-mobile', [MobileController::class, 'ActivityMobile']);
+    Route::get('/pengajuan-pembelian', [MobileController::class, 'pengajuanPembelian']);
+    Route::get('/pengajuan-pembelian-detail/{id}', [MobileController::class, 'pengajuanPembelianDetail']);
+    Route::get('/update-pengajuan-acc/{id}', [MobileController::class, 'updatePengajuanAcc']);
+    Route::get('/update-pengajuan-dec/{id}', [MobileController::class, 'updatePengajuanDec']);
+
+    // User Profile 
+    Route::get('/user/profile-mobile', [UserController::class, 'getProfileMobile'])->name('user.getProfileMobile');
+    Route::post('/user/update-mobile', [UserController::class, 'updateProfileMobile'])->name('user.updateProfileMobile');
+    Route::post('/user/update-password-mobile', [UserController::class, 'updatePasswordMobile'])->name('user.updatePasswordMobile');
+
+
+    Route::post('/attach-medias-to-model', [HomeController::class, 'attachMediasToGivenModel'])->name('attach.medias.to.model');
+    Route::get('/calendar', [HomeController::class, 'getCalendar'])->name('calendar');
+
 });

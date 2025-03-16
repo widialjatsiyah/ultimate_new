@@ -14,6 +14,18 @@
         <div class="col-md-12">
             @component('components.filters', ['title' => __('report.filters')])
               {!! Form::open(['url' => action([\App\Http\Controllers\ReportController::class, 'getStockReport']), 'method' => 'get', 'id' => 'product_sell_report_form' ]) !!}
+               <div class="col-md-3">
+                    <div class="form-group">
+                    {!! Form::label('product_custom_field2', 'Supplier :') !!}
+                        <div class="input-group">
+                            <span class="input-group-addon">
+                                <i class="fa fa-user"></i>
+                            </span>
+                             {!! Form::select('product_custom_field2', $suppliers, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'id' => 'product_custom_field2_filter', 'placeholder' => __('lang_v1.all')]); !!}
+                             
+                        </div>
+                    </div>
+                </div>
                 <div class="col-md-3">
                     <div class="form-group">
                     {!! Form::label('search_product', __('lang_v1.search_product') . ':') !!}
@@ -210,10 +222,10 @@
 @endsection
 
 @section('javascript')
-    <script src="{{ asset('js/report.js?v=' . $asset_v) }}"></script>
+    <script src="{{ asset('js/report.js?v=' . $asset_v+6) }}"></script>
     <script type="text/javascript">
         $(
-        '#product_sell_report_form #location_id, #product_sell_report_form #customer_id, #psr_filter_brand_id, #psr_filter_category_id, #psr_customer_group_id'
+        '#product_sell_report_form #location_id, #product_sell_report_form #customer_id, #psr_filter_brand_id, #psr_filter_category_id, #psr_customer_group_id, #product_custom_field2_filter'
     ).change(function() {
         $('.nav-tabs li.active').find('a[data-toggle="tab"]').trigger('shown.bs.tab');
     });
@@ -251,6 +263,7 @@
                                         d.customer_id = $('select#customer_id').val();
                                         d.location_id = $('select#location_id').val();
                                         d.customer_group_id = $('#psr_customer_group_id').val();
+                                        d.product_custom_field2 = $('select#product_custom_field2').val();
                                     },
                                 },
                                 columns: [
@@ -307,6 +320,7 @@
                                         d.customer_id = $('select#customer_id').val();
                                         d.location_id = $('select#location_id').val();
                                         d.customer_group_id = $('#psr_customer_group_id').val();
+                                        d.product_custom_field2 = $('#product_custom_field2').val();
                                     },
                                 },
                                 columns: [

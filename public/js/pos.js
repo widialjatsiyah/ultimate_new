@@ -1,7 +1,16 @@
 $(document).ready(function() {
     customer_set = false;
 
-    element.requestFullscreen()
+
+    $(document).on('keyup keypress', function(e) {
+        var keyCode = e.keyCode || e.which;
+        if (keyCode==43 || keyCode==40 ) { // 40 = Arrow Down
+            // console.log("Ctrl Down ditekan");
+            $('.payment-amount').focus()
+            .select;
+        }
+    });
+    // element.requestFullscreen()
     //Prevent enter key function except texarea
     $('form').on('keyup keypress', function(e) {
         var keyCode = e.keyCode || e.which;
@@ -852,7 +861,7 @@ $(document).ready(function() {
         },
     });
 
-    $(document).on('change', '.payment-amount', function() {
+    $(document).on('keyup', '.payment-amount', function() {
         calculate_balance_due();
     });
 
@@ -1254,17 +1263,19 @@ $(document).ready(function() {
 
     $('table#pos_table').on('change', 'select.sub_unit', function() {
         var tr = $(this).closest('tr');
-        var base_unit_selling_price = tr.find('input.hidden_base_unit_sell_price').val();
+        
+         // var base_unit_selling_price = tr.find('input.hidden_base_unit_sell_price').val();
 
         var selected_option = $(this).find(':selected');
-
+        var base_unit_selling_price = parseFloat(selected_option.data('unit_harga'));
+       
         var multiplier = parseFloat(selected_option.data('multiplier'));
 
         var allow_decimal = parseInt(selected_option.data('allow_decimal'));
 
         tr.find('input.base_unit_multiplier').val(multiplier);
 
-        var unit_sp = base_unit_selling_price * multiplier;
+        var unit_sp = base_unit_selling_price;
 
         var sp_element = tr.find('input.pos_unit_price');
         __write_number(sp_element, unit_sp);
@@ -2466,6 +2477,12 @@ $(document).on('change', '.payment_types_dropdown', function(e) {
             account_dropdown.val(default_account);
             account_dropdown.change();
         }
+
+        
+        var account_return = payment_row.find('select#change_return_account');
+        account_return.val(default_account);
+        account_return.change();
+
     }
 
     //Validate max amount and disable account if advance 
@@ -2884,6 +2901,69 @@ function submitQuickContactForm(form) {
         },
     });
 }
+
+
+
+$(document).on('click', '#send_pin_staff_verify', function(e) {
+    var pin_staff = $('#pin_staff_verify').val();
+
+    if (pin_staff) {
+        $.ajax({
+            method: 'get',
+            url: /validate-staff-pin/ + encodeURI(pin_staff),
+            dataType: 'json',
+            success: function(result) {
+                // console.log(result);
+                if (result == true) {
+                     $('#return_sale').popover('hide');
+                       swal({
+                        text: 'Scan / Masukan No Struk',
+                        buttons: true,
+                        dangerMode: true,
+                        content: {
+                            element: "input",
+                            attributes: {
+                                placeholder: "No Faktur",
+                                type: "text",
+                            },
+                        },
+                    })
+                    .then((inputValue) => {
+                        if (inputValue !== null) {
+                                 $.ajax({
+                                    method: 'get',
+                                    url: '/validate-invoice-to-return/' + encodeURI(inputValue),
+                                    dataType: 'json',
+                                    success: function(result) {
+                                        if (result.success == true) {
+                                            // window.location = result.redirect_url ;
+                                             window.open(result.redirect_url,'NewWin',
+            'toolbar=no,status=no,width=850,height=450,resizable=yes')
+                                        } else {
+                                            toastr.error(result.msg);
+                                        }
+                                    },
+                                });
+                        } 
+                            // Handle the "Cancel" action
+                          
+                         
+                    });
+                    // window.location = result.redirect_url ;
+                    // console.log('a');
+                } else {
+                    
+                     $('#return_sale').popover('hide');
+                     swal("Pin Tidak Ditemukan",{
+                        // buttons: false,
+                        icon: "error",
+                        closeOnClickOutside: false,
+                        });
+                }
+            },
+        });
+    }
+})
 
 $(document).on('click', '#send_for_sell_return', function(e) {
     var invoice_no = $('#send_for_sell_return_invoice_no').val();

@@ -5,7 +5,7 @@
 	<div class="col-sm-12">
 		<table class="table table-condensed table-th-green" id="quick_product_opening_stock_table">
 			<thead>
-			<tr>
+			<tr class="bg-green">
 				<th>@lang('sale.location')</th>
 				<th>@lang( 'lang_v1.quantity' )</th>
 				<th>@lang( 'purchase.unit_cost_before_tax' )</th>

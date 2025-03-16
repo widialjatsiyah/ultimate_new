@@ -71,20 +71,18 @@
                                     <table class="table table-bordered table-striped" id="other_account_table">
                                         <thead>
                                             <tr>
-                                                <th>@lang( 'lang_v1.name' )</th>
-                                                <th>@lang( 'lang_v1.account_type' )</th>
-                                                <th>@lang( 'lang_v1.account_sub_type' )</th>
                                                 <th>@lang('account.account_number')</th>
-                                                <th>@lang( 'brand.note' )</th>
-                                                <th>@lang('lang_v1.balance')</th>
+                                                <th>@lang( 'lang_v1.account_type' )</th>
+                                                <th>@lang( 'lang_v1.name' )</th>
+                                                <th width="15%">Saldo Akun</th>
                                                 <th>@lang('lang_v1.account_details')</th>
-                                                <th>@lang('lang_v1.added_by')</th>
+                                                <th>oleh</th>
                                                 <th>@lang( 'messages.action' )</th>
                                             </tr>
                                         </thead>
                                         <tfoot>
                                             <tr class="bg-gray font-17 footer-total text-center">
-                                                <td colspan="5"><strong>@lang('sale.total'):</strong></td>
+                                                <td colspan="3"><strong>@lang('sale.total'):</strong></td>
                                                 <td class="footer_total_balance"></td>
                                                 <td colspan="3"></td>
                                             </tr>
@@ -293,16 +291,15 @@
                             }
                         },
                         columnDefs:[{
-                                "targets": [6,8],
+                                "targets": [5,6],
                                 "orderable": false,
                                 "searchable": false
                             }],
                         columns: [
-                            {data: 'name', name: 'accounts.name'},
-                            {data: 'parent_account_type_name', name: 'pat.name'},
-                            {data: 'account_type_name', name: 'ats.name'},
                             {data: 'account_number', name: 'accounts.account_number'},
-                            {data: 'note', name: 'accounts.note'},
+                            {data: 'parent_account_type_name', name: 'pat.name'},
+                            {data: 'name', name: 'accounts.name'},
+                            // {data: 'note', name: 'accounts.note'},
                             {data: 'balance', name: 'balance', searchable: false},
                             {data: 'account_details', name: 'account_details'},
                             {data: 'added_by', name: 'u.first_name'},

@@ -809,3 +809,17 @@
 		</tr>
 	</tbody>
 </table>
+
+<style type="text/css">
+@media print {
+	
+	* {
+		font-family: "Courier New"; 
+    	word-break: break-all;
+    	line-height : 95%;
+		font-weight: bolder;
+	}
+	.f-8 {
+		font-size: 9px !important;
+	}
+</style>

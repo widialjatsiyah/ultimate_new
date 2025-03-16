@@ -1,4 +1,4 @@
-<div class="payment_details_div @if( $payment_line['method'] !== 'card' ) {{ 'hide' }} @endif" data-type="card" >
+<div class="hide payment_details_div @if( $payment_line['method'] !== 'card' ) {{ 'hide' }} @endif" data-type="card" >
 	<div class="col-md-4">
 		<div class="form-group">
 			{!! Form::label("card_number_$row_index", __('lang_v1.card_no')) !!}
@@ -63,7 +63,7 @@
 </div>
 
 @for ($i = 1; $i < 8; $i++)
-<div class="payment_details_div @if( $payment_line['method'] !== 'custom_pay_' . $i ) {{ 'hide' }} @endif" data-type="custom_pay_{{$i}}" >
+<div class="payment_details_div hide @if( $payment_line['method'] !== 'custom_pay_' . $i ) {{ 'hide' }} @endif" data-type="custom_pay_{{$i}}" >
 	<div class="col-md-12">
 		<div class="form-group">
 			{!! Form::label("transaction_no_{$i}_{$row_index}", __('lang_v1.transaction_no')) !!}

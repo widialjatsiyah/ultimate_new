@@ -8,10 +8,10 @@
             ],
             chart: {
                 renderTo:  "{{ $model->id }}",
-                @include('charts::_partials.dimension.js2')
-                plotBackgroundColor: null,
-                plotBorderWidth: null,
-                plotShadow: false,
+                @include('charts::_partials.dimension.js2'),
+                plotBackgroundColor: true,
+                plotBorderWidth: true,
+                plotShadow: true,
                 type: 'column'
             },
             @if($model->title)

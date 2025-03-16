@@ -52,12 +52,15 @@ class LabelsController extends Controller
         }
 
         //get price groups
-        $price_groups = [];
-        if (! empty($purchase_id) || ! empty($product_id)) {
-            $price_groups = SellingPriceGroup::where('business_id', $business_id)
-                                    ->active()
-                                    ->pluck('name', 'id');
-        }
+      
+        $price_groups = SellingPriceGroup::forDropdown($business_id);
+          $allowPrice = [];
+            foreach ($price_groups as $key => $value) {
+                if (auth()->user()->can('selling_price_group.' . $key)) {
+                    $allowPrice[$key] = $value;
+                }
+            }
+            $key = array_key_first($allowPrice);
 
         $barcode_settings = Barcode::where('business_id', $business_id)
                                 ->orWhereNull('business_id')
@@ -67,7 +70,7 @@ class LabelsController extends Controller
         $barcode_settings = $barcode_settings->pluck('name', 'id');
 
         return view('labels.show')
-            ->with(compact('products', 'barcode_settings', 'default', 'price_groups'));
+            ->with(compact('products', 'barcode_settings', 'default', 'price_groups','key'));
     }
 
     /**
@@ -86,12 +89,18 @@ class LabelsController extends Controller
                 $index = $request->input('row_count');
                 $products = $this->productUtil->getDetailsFromProduct($business_id, $product_id, $variation_id);
 
-                $price_groups = SellingPriceGroup::where('business_id', $business_id)
-                                            ->active()
-                                            ->pluck('name', 'id');
+                 $price_groups = SellingPriceGroup::forDropdown($business_id);
+          $allowPrice = [];
+            foreach ($price_groups as $key => $value) {
+                if (auth()->user()->can('selling_price_group.' . $key)) {
+                    $allowPrice[$key] = $value;
+                }
+            }
+            $key = array_key_first($allowPrice);
+       
 
                 return view('labels.partials.show_table_rows')
-                        ->with(compact('products', 'index', 'price_groups'));
+                        ->with(compact('products', 'index', 'price_groups','key'));
             }
         }
     }
@@ -140,10 +149,11 @@ class LabelsController extends Controller
                 if (! empty($value['price_group_id'])) {
                     $tax_id = $print['price_type'] == 'inclusive' ?: $details->tax_id;
 
-                    $group_prices = $this->productUtil->getVariationGroupPrice($value['variation_id'], $value['price_group_id'], $tax_id);
-
-                    $details->sell_price_inc_tax = $group_prices['price_inc_tax'];
-                    $details->default_sell_price = $group_prices['price_exc_tax'];
+                    $group_prices = $this->productUtil->getVariationGroupPriceBaru($value['variation_id'], $value['price_group_id'], $tax_id);
+                    $details->group_prices =  $group_prices;
+                   
+                    // $details->sell_price_inc_tax = $group_prices['price_inc_tax'];
+                    // $details->default_sell_price = $group_prices['price_exc_tax'];
                 }
 
                 for ($i = 0; $i < $value['quantity']; $i++) {

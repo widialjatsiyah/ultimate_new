@@ -174,8 +174,8 @@
 			<div class="col-sm-12">
 				<div class="table-responsive">
 					<table class="table table-condensed table-bordered table-th-green text-center table-striped" id="purchase_entry_table">
-						<thead>
-							<tr>
+						<thead >
+							<tr class="bg-green">
 								<th>#</th>
 								<th>@lang( 'product.product_name' )</th>
 								<th>@lang( 'lang_v1.order_quantity' )</th>

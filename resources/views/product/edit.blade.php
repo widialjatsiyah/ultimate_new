@@ -22,6 +22,56 @@
         'class' => 'product_form', 'files' => true ]) !!}
     <input type="hidden" id="product_id" value="{{ $product->id }}">
 
+    @component('components.widget', ['class' => 'box-danger'])
+        <div class="row">
+             <div class="col-sm-4">
+              <div class="form-group">
+                {!! Form::label('sku', __('product.sku')  . ':*') !!} @show_tooltip(__('tooltip.sku'))
+                {!! Form::text('sku', $product->sku, ['class' => 'form-control',
+                'placeholder' => __('product.sku'), 'required']); !!}
+              </div>
+            </div>
+            
+             <div class="col-sm-4">
+              <div class="form-group">
+                {!! Form::label('supplier_id', 'Supplier :') !!} 
+                 {!! Form::select('product_custom_field2', $suppliers, $product->product_custom_field2, ['placeholder' => __('messages.please_select'), 'class' => 'form-control select2']); !!}
+                 
+              </div>
+            </div>
+        
+        @php
+            $custom_labels = json_decode(session('business.custom_labels'), true);
+            $product_custom_fields = !empty($custom_labels['product']) ? $custom_labels['product'] : [];
+            $product_cf_details = !empty($custom_labels['product_cf_details']) ? $custom_labels['product_cf_details'] : [];
+        @endphp
+        <!--custom fields-->
+
+        @foreach($product_custom_fields as $index => $cf)
+            @if(!empty($cf))
+                @php
+                    $db_field_name = 'product_custom_field' . $loop->iteration;
+                    $cf_type = !empty($product_cf_details[$loop->iteration]['type']) ? $product_cf_details[$loop->iteration]['type'] : 'text';
+                    $dropdown = !empty($product_cf_details[$loop->iteration]['dropdown_options']) ? explode(PHP_EOL, $product_cf_details[$loop->iteration]['dropdown_options']) : [];
+                @endphp
+
+                <div class="col-sm-3">
+                    <div class="form-group">
+                        {!! Form::label($db_field_name, $cf . ':') !!}
+                        @if(in_array($cf_type, ['text', 'date']))
+                            <input type="{{$cf_type}}" name="{{$db_field_name}}" id="{{$db_field_name}}" 
+                            value="{{$product->$db_field_name}}" class="form-control" placeholder="{{$cf}}">
+                        @elseif($cf_type == 'dropdown')
+                            {!! Form::select($db_field_name, $dropdown, $product->$db_field_name, ['placeholder' => $cf, 'class' => 'form-control select2']); !!}
+                        @endif
+                    </div>
+                </div>
+            @endif
+        @endforeach
+            
+        </div>
+    @endcomponent
+    
     @component('components.widget', ['class' => 'box-primary'])
         <div class="row">
             <div class="col-sm-4">
@@ -32,13 +82,7 @@
               </div>
             </div>
 
-            <div class="col-sm-4">
-              <div class="form-group">
-                {!! Form::label('sku', __('product.sku')  . ':*') !!} @show_tooltip(__('tooltip.sku'))
-                {!! Form::text('sku', $product->sku, ['class' => 'form-control',
-                'placeholder' => __('product.sku'), 'required']); !!}
-              </div>
-            </div>
+           
 
             <div class="col-sm-4">
               <div class="form-group">
@@ -280,36 +324,7 @@
             {!! Form::text('weight', $product->weight, ['class' => 'form-control', 'placeholder' => __('lang_v1.weight')]); !!}
           </div>
         </div>
-        <div class="clearfix"></div>
-        
-        @php
-            $custom_labels = json_decode(session('business.custom_labels'), true);
-            $product_custom_fields = !empty($custom_labels['product']) ? $custom_labels['product'] : [];
-            $product_cf_details = !empty($custom_labels['product_cf_details']) ? $custom_labels['product_cf_details'] : [];
-        @endphp
-        <!--custom fields-->
-
-        @foreach($product_custom_fields as $index => $cf)
-            @if(!empty($cf))
-                @php
-                    $db_field_name = 'product_custom_field' . $loop->iteration;
-                    $cf_type = !empty($product_cf_details[$loop->iteration]['type']) ? $product_cf_details[$loop->iteration]['type'] : 'text';
-                    $dropdown = !empty($product_cf_details[$loop->iteration]['dropdown_options']) ? explode(PHP_EOL, $product_cf_details[$loop->iteration]['dropdown_options']) : [];
-                @endphp
-
-                <div class="col-sm-3">
-                    <div class="form-group">
-                        {!! Form::label($db_field_name, $cf . ':') !!}
-                        @if(in_array($cf_type, ['text', 'date']))
-                            <input type="{{$cf_type}}" name="{{$db_field_name}}" id="{{$db_field_name}}" 
-                            value="{{$product->$db_field_name}}" class="form-control" placeholder="{{$cf}}">
-                        @elseif($cf_type == 'dropdown')
-                            {!! Form::select($db_field_name, $dropdown, $product->$db_field_name, ['placeholder' => $cf, 'class' => 'form-control select2']); !!}
-                        @endif
-                    </div>
-                </div>
-            @endif
-        @endforeach
+       
 
         <div class="col-sm-3">
           <div class="form-group">

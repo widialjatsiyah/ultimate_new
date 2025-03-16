@@ -33,12 +33,17 @@ class BusinessLocation extends Model
      */
     public static function forDropdown($business_id, $show_all = false, $receipt_printer_type_attribute = false, $append_id = true, $check_permission = true)
     {
+        // var_dump($show_all);
+        // die();
         $query = BusinessLocation::where('business_id', $business_id)->Active();
 
         if ($check_permission) {
             $permitted_locations = auth()->user()->permitted_locations();
             if ($permitted_locations != 'all') {
-                $query->whereIn('id', $permitted_locations);
+                if(!$show_all){
+
+                    $query->whereIn('id', $permitted_locations);
+                }
             }
         }
 

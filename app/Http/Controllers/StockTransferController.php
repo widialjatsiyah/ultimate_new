@@ -38,6 +38,7 @@ class StockTransferController extends Controller
         $this->transactionUtil = $transactionUtil;
         $this->moduleUtil = $moduleUtil;
         $this->status_colors = [
+            'ordered' => 'bg-red',
             'in_transit' => 'bg-yellow',
             'completed' => 'bg-green',
             'pending' => 'bg-red',
@@ -54,17 +55,17 @@ class StockTransferController extends Controller
         if (! auth()->user()->can('transfer_stock.view') && ! auth()->user()->can('transfer_stock.create')) {
             abort(403, 'Unauthorized action.');
         }
-         // print_r($permitted_locations[0]);
-        // die();
+         
         $statuses = $this->stockTransferStatuses();
         $permitted_locations = auth()->user()->permitted_locations();
-       
+    //    print_r($permitted_locations[0]);
+    //     die();
         if (request()->ajax()) {
            
             $business_id = request()->session()->get('user.business_id');
             $edit_days = request()->session()->get('business.transaction_edit_days');
             if( $permitted_locations!='all'){
-                
+                // die();
                 $stock_transfers = Transaction::join(
                     'business_locations AS l1',
                     'transactions.location_id',
@@ -79,8 +80,10 @@ class StockTransferController extends Controller
                             'l2.id'
                         )
                         ->where('transactions.business_id', $business_id)
-                        ->where('t2.location_id', $permitted_locations[0])
-                        // ->where('transactions.type', 'purchase_transfer')
+                        ->where(function ($query) use ($permitted_locations) {
+                            $query->whereIn('transactions.location_id', $permitted_locations)
+                                  ->orWhereIn('t2.location_id', $permitted_locations);
+                        })
                         ->select(
                             'transactions.id',
                             'transactions.transaction_date',
@@ -93,6 +96,8 @@ class StockTransferController extends Controller
                             'transactions.id as DT_RowId',
                             'transactions.status'
                         );
+                        // var_dump($stock_transfers);
+                        // die();
             }else{
                 $stock_transfers = Transaction::join(
                     'business_locations AS l1',
@@ -206,6 +211,7 @@ class StockTransferController extends Controller
     {
         return [
             'pending' => __('lang_v1.pending'),
+            'ordered' => __('lang_v1.ordered'),
             'in_transit' => __('lang_v1.in_transit'),
             'completed' => __('restaurant.completed'),
         ];

@@ -55,6 +55,12 @@ class LoginController extends Controller
         return view('auth.login');
     }
 
+
+
+    public function showLoginForm_mobile()
+    {
+        return view('auth.login_mobile');
+    }
     /**
      * Change authentication from email to username
      *
@@ -65,16 +71,64 @@ class LoginController extends Controller
         return 'username';
     }
 
-    public function logout()
+    public function logout($id)
     {
         $this->businessUtil->activityLog(auth()->user(), 'logout');
 
         request()->session()->flush();
         \Auth::logout();
+        if ($id==1) {
+            return redirect('/login_mobile');
+        } else {
 
-        return redirect('/login');
+            return redirect('/login');
+        }
     }
 
+    public function logoutMobile()
+    {
+
+        $this->businessUtil->activityLog(auth()->user(), 'logout');
+
+        request()->session()->flush();
+        \Auth::logout();
+
+        return redirect('/login_mobile');
+    }
+
+    public function AuthMobile(Request $request)
+    {
+        // var_dump($request);
+        // die();
+        $this->validateLogin($request);
+
+        // If the class is using the ThrottlesLogins trait, we can automatically throttle
+        // the login attempts for this application. We'll key this by the username and
+        // the IP address of the client making these requests into this application.
+        if (
+            method_exists($this, 'hasTooManyLoginAttempts') &&
+            $this->hasTooManyLoginAttempts($request)
+        ) {
+            $this->fireLockoutEvent($request);
+
+            return $this->sendLockoutResponse($request);
+        }
+
+        if ($this->attemptLogin($request)) {
+            if ($request->hasSession()) {
+                $request->session()->put('auth.password_confirmed_at', time());
+            }
+            // die();
+            return $this->sendLoginResponseMobile($request);
+        }
+
+        // If the login attempt was unsuccessful we will increment the number of attempts
+        // to login and redirect the user back to the login form. Of course, when this
+        // user surpasses their maximum number of attempts they will get locked out.
+        $this->incrementLoginAttempts($request);
+
+        return $this->sendFailedLoginResponse($request);
+    }
     /**
      * The user has been authenticated.
      * Check if the business is active or not.
@@ -91,18 +145,18 @@ class LoginController extends Controller
             \Auth::logout();
 
             return redirect('/login')
-              ->with(
-                  'status',
-                  ['success' => 0, 'msg' => __('lang_v1.business_inactive')]
-              );
+                ->with(
+                    'status',
+                    ['success' => 0, 'msg' => __('lang_v1.business_inactive')]
+                );
         } elseif ($user->status != 'active') {
             \Auth::logout();
 
             return redirect('/login')
-              ->with(
-                  'status',
-                  ['success' => 0, 'msg' => __('lang_v1.user_inactive')]
-              );
+                ->with(
+                    'status',
+                    ['success' => 0, 'msg' => __('lang_v1.user_inactive')]
+                );
         } elseif (! $user->allow_login) {
             \Auth::logout();
 

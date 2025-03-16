@@ -6,10 +6,12 @@
 <div class=" col-md-4 col-xs-12"> -->
     
 <div style=" display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px;">
-    <div class="box box-primary mt-5 p-5" style="width: 30%; ">
-        
-        <div class="box-body">
-        <p class="form-header text-primary">@lang('lang_v1.login')</p>
+    <div class="card  p-5" style="min-width: 350px; box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19); ">
+        <div class="card-body">
+        <div class="text-center" style="margin-bottom: -30px;">
+        <img src="{{asset('uploads/business_logos/1730917651_logo.jpg')}}" class="img-rounded" alt="Logo" width="150">
+        </div>
+        <p class="form-header text-danger">@lang('lang_v1.login')</p>
         <form method="POST" action="{{ route('login') }}" id="login-form">
             {{ csrf_field() }}
             <div class="form-group has-feedback {{ $errors->has('username') ? ' has-error' : '' }}">
@@ -45,9 +47,9 @@
             </div>
             <br>
             <div class="form-group">
-                <button type="submit" class="btn btn-primary rounded-pill  btn-login">@lang('lang_v1.login')</button>
+                <button type="submit" class="btn btn-danger rounded-pill  btn-login">@lang('lang_v1.login')</button>
                 @if(config('app.env') != 'demo')
-                <a href="{{ route('password.request') }}" class="pull-right">
+                <a href="{{ route('password.request') }}" class="pull-right text-success">
                     @lang('lang_v1.forgot_your_password')
                 </a>
             @endif

@@ -172,7 +172,19 @@ class SellController extends Controller
                     ->whereNotNull('transactions.pay_term_type')
                     ->whereRaw("IF(transactions.pay_term_type='days', DATE_ADD(transactions.transaction_date, INTERVAL transactions.pay_term_number DAY) < CURDATE(), DATE_ADD(transactions.transaction_date, INTERVAL transactions.pay_term_number MONTH) < CURDATE())");
             }
-
+            
+            
+            if (request()->has('payment_type')) {
+                $payment_type_filter = request()->get('payment_type');
+                // var_dump($payment_type_filter);
+                // die();
+                if (!empty($payment_type_filter)) { 
+                    $sells->join('transaction_payments as tp', 'transactions.id', '=', 'tp.transaction_id')
+                      ->where('tp.method', 'like', "%{$payment_type_filter}%");
+                
+                }
+            }
+            
             //Add condition for location,used in sales representative expense report
             if (request()->has('location_id')) {
                 $location_id = request()->get('location_id');
@@ -609,9 +621,11 @@ class SellController extends Controller
         if ($is_woocommerce) {
             $sources['woocommerce'] = 'Woocommerce';
         }
+        
+        $payment_types = $this->transactionUtil->payment_types(null, true, $business_id);
 
         return view('sell.index')
-        ->with(compact('business_locations', 'customers', 'is_woocommerce', 'sales_representative', 'is_cmsn_agent_enabled', 'commission_agents', 'service_staffs', 'is_tables_enabled', 'is_service_staff_enabled', 'is_types_service_enabled', 'shipping_statuses', 'sources'));
+        ->with(compact('payment_types','business_locations', 'customers', 'is_woocommerce', 'sales_representative', 'is_cmsn_agent_enabled', 'commission_agents', 'service_staffs', 'is_tables_enabled', 'is_service_staff_enabled', 'is_types_service_enabled', 'shipping_statuses', 'sources'));
     }
 
     /**

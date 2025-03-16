@@ -243,16 +243,18 @@ class SellReturnController extends Controller
         $sell = Transaction::where('business_id', $business_id)
                             ->with(['sell_lines', 'location', 'return_parent', 'contact', 'tax', 'sell_lines.sub_unit', 'sell_lines.product', 'sell_lines.product.unit'])
                             ->find($id);
-
         foreach ($sell->sell_lines as $key => $value) {
+            
             if (! empty($value->sub_unit_id)) {
                 $formated_sell_line = $this->transactionUtil->recalculateSellLineTotals($business_id, $value);
                 $sell->sell_lines[$key] = $formated_sell_line;
+                
+        // dd($formated_sell_line);
             }
 
             $sell->sell_lines[$key]->formatted_qty = $this->transactionUtil->num_f($value->quantity, false, null, true);
         }
-
+        // dd($sell->sell_lines);
         return view('sell_return.add')
             ->with(compact('sell'));
     }
@@ -303,6 +305,7 @@ class SellReturnController extends Controller
             } else {
                 \Log::emergency('File:'.$e->getFile().'Line:'.$e->getLine().'Message:'.$e->getMessage());
                 $msg = __('messages.something_went_wrong');
+                
             }
 
             $output = ['success' => 0,
@@ -509,7 +512,8 @@ class SellReturnController extends Controller
                 $output['printer_config'] = $this->businessUtil->printerConfig($business_id, $location_details->printer_id);
                 $output['data'] = $receipt_details;
             } else {
-                $output['html_content'] = view('sell_return.receipt', compact('receipt_details'))->render();
+                $output['html_content'] = view('sell_return.receipt_new', compact('receipt_details'))->render();
+                // $output['html_content'] = view('sell_return.receipt', compact('receipt_details'))->render();
             }
         }
 
@@ -590,5 +594,21 @@ class SellReturnController extends Controller
         return ['success' => 1,
             'redirect_url' => action([\App\Http\Controllers\SellReturnController::class, 'add'], [$sell->id]),
         ];
+    }
+    
+    // pin staff Validate
+     public function validateStaffPinn($pin_staff){
+
+        $business_id = request()->session()->get('user.business_id');
+        $query = User::where('service_staff_pin', $pin_staff)->where('business_id', $business_id);
+
+        $exists = $query->exists();
+        if ($exists) {
+            echo 'true';
+            exit;
+        } else {
+            echo 'false';
+            exit;
+        }
     }
 }

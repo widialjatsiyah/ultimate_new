@@ -38,15 +38,10 @@
 	    			<a href="{{action([\App\Http\Controllers\SellPosController::class, 'destroy'], [$transaction->id])}}" class="delete-sale" style="padding-left: 20px; padding-right: 20px"><i class="fa fa-trash text-danger" title="{{__('lang_v1.click_to_delete')}}"></i></a>
 	    			@endif
 
-					@if(!auth()->user()->can('sell.update') && auth()->user()->can('edit_pos_payment'))
-						<a href="{{route('edit-pos-payment', ['id' => $transaction->id])}}" 
-						title="@lang('lang_v1.add_edit_payment')">
-						 <i class="fas fa-money-bill-alt text-muted"></i>
-						</a>
-					@endif
+				
 
-	    			<a href="{{action([\App\Http\Controllers\SellPosController::class, 'printInvoice'], [$transaction->id])}}" class="print-invoice-link">
-	    				<i class="fa fa-print text-muted" aria-hidden="true" title="{{__('lang_v1.click_to_print')}}"></i>
+	    			<a href="{{action([\App\Http\Controllers\SellPosController::class, 'printInvoice'], [$transaction->id])}}" class="print-invoice-link btn btn-primary">
+	    				<i class="fa fa-print" aria-hidden="true" title="{{__('lang_v1.click_to_print')}}"></i> Print
 	    			</a>
 				</td>
 			</tr>

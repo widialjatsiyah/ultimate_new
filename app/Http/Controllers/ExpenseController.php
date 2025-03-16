@@ -316,9 +316,9 @@ class ExpenseController extends Controller
 
         //Accounts
         $accounts = [];
-        if ($this->moduleUtil->isModuleEnabled('account')) {
-            $accounts = Account::forDropdown($business_id, true, false, true);
-        }
+        // if ($this->moduleUtil->isModuleEnabled('account')) {
+            $accounts = Account::forDropdownAll($business_id, true, false, true);
+        // }
 
         if (request()->ajax()) {
             return view('expense.add_expense_modal')

@@ -10,7 +10,7 @@
     <table class="table table-condensed table-bordered table-th-green text-center table-striped" 
     id="purchase_entry_table">
         <thead>
-              <tr>
+              <tr class="bg-green">
                 <th>#</th>
                 <th>@lang( 'product.product_name' )</th>
                 <th>@if(empty($is_purchase_order)) @lang( 'purchase.purchase_quantity' ) @else @lang( 'lang_v1.order_quantity' ) @endif</th>

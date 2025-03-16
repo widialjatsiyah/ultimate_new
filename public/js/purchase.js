@@ -1149,6 +1149,8 @@ function set_supplier_address(data) {
     $('#supplier_address_div').html(supplier_address);
 }
 
+
+
 $(document).on('change', '#supplier_id', function(){
     if ($('#purchase_order_ids').length) {
         contact_id = $(this).val();
@@ -1165,8 +1167,37 @@ $(document).on('change', '#supplier_id', function(){
             },
         });
     }
+    
+     $.ajax({
+            url: '/get-sells-orders/',
+            dataType: 'json',
+            success: function(data) {
+                $('#sells_ids').select2('destroy').empty().select2({data: data});
+                $('#purchase_entry_table tbody').find('tr').each( function(){
+                   
+                });
+            },
+        });
+        
 });
 
+// Sells
+
+$("#sells_ids").on("select2:select", function (e) {
+    var sells_ids = e.params.data.id;
+    var row_count = $('#row_count').val();
+    $.ajax({
+        url: '/get-sells-order-lines/' + sells_ids + '?row_count=' + row_count,
+        dataType: 'json',
+        success: function(data) {
+            set_po_values(data.po);
+            append_purchase_lines(data.html, row_count);
+        },
+    });
+
+});
+
+// po
 $("#purchase_order_ids").on("select2:select", function (e) {
     var purchase_order_id = e.params.data.id;
     var row_count = $('#row_count').val();
@@ -1179,6 +1210,16 @@ $("#purchase_order_ids").on("select2:select", function (e) {
         },
     });
 
+});
+
+$("#sells_ids").on("select2:unselect", function (e) {
+    var purchase_order_id = e.params.data.id;
+    $('#purchase_entry_table tbody').find('tr').each( function(){
+        if (typeof($(this).data('purchase_order_id')) !== 'undefined' 
+            && $(this).data('purchase_order_id') == purchase_order_id) {
+            $(this).remove();
+        }
+    });
 });
 
 $("#purchase_order_ids").on("select2:unselect", function (e) {

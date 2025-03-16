@@ -8,6 +8,21 @@ use App\Product;
 use App\Transaction;
 use App\Utils\ProductUtil;
 use App\Variation;
+
+use App\ProductVariation;
+use App\PurchaseLine;
+use App\SellingPriceGroup;
+use App\TaxRate;
+use App\Unit;
+use App\Utils\ModuleUtil;
+use App\VariationGroupPrice;
+use App\VariationLocationDetails;
+use App\VariationTemplate;
+use App\Warranty;
+use Illuminate\Support\Facades\Storage;
+use Yajra\DataTables\Facades\DataTables;
+use App\Events\ProductsCreatedOrModified;
+use App\TransactionSellLine;
 use DB;
 use Excel;
 use Illuminate\Http\Request;
@@ -35,6 +50,147 @@ class ImportOpeningStockController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
+     
+     
+   public function callStockSo()
+{
+    // Ambil data produk berdasarkan location_id
+    $products = VariationLocationDetails::where('location_id', 2)->get();
+
+    foreach ($products as $product) {
+         $stock_history = Transaction::leftjoin('transaction_sell_lines as sl',
+            'sl.transaction_id', '=', 'transactions.id')
+                                ->leftjoin('purchase_lines as pl',
+                                    'pl.transaction_id', '=', 'transactions.id')
+                                ->leftjoin('stock_adjustment_lines as al',
+                                    'al.transaction_id', '=', 'transactions.id')
+                                ->leftjoin('transactions as return', 'transactions.return_parent_id', '=', 'return.id')
+                                ->leftjoin('purchase_lines as rpl',
+                                    'rpl.transaction_id', '=', 'return.id')
+                                ->leftjoin('transaction_sell_lines as rsl',
+                                        'rsl.transaction_id', '=', 'return.id')
+                                ->leftjoin('contacts as c', 'transactions.contact_id', '=', 'c.id')
+                                ->where('transactions.location_id', $location_id)
+                                ->where(function ($q) use ($variation_id) {
+                                    $q->where('sl.variation_id', $variation_id)
+                                        ->orWhere('pl.variation_id', $variation_id)
+                                        ->orWhere('al.variation_id', $variation_id)
+                                        ->orWhere('rpl.variation_id', $variation_id)
+                                        ->orWhere('rsl.variation_id', $variation_id);
+                                })
+                                ->whereIn('transactions.type', ['sell', 'purchase', 'stock_adjustment', 'opening_stock', 'sell_transfer', 'purchase_transfer', 'production_purchase', 'purchase_return', 'sell_return', 'production_sell'])
+                                ->select(
+                                    'transactions.id as transaction_id',
+                                    'transactions.type as transaction_type',
+                                    'sl.quantity as sell_line_quantity',
+                                    'pl.quantity as purchase_line_quantity',
+                                    'rsl.quantity_returned as sell_return',
+                                    'rpl.quantity_returned as purchase_return',
+                                    'al.quantity as stock_adjusted',
+                                    'pl.quantity_returned as combined_purchase_return',
+                                )
+                                ->orderBy('transactions.transaction_date', 'asc')
+                                ->get();
+
+        $stock_history_array = [];
+        $stock = 0;
+        $stock_in_second_unit = 0;
+        foreach ($stock_history as $stock_line) {
+         
+            if ($stock_line->transaction_type == 'sell') {
+                if ($stock_line->status != 'final') {
+                    continue;
+                }
+                $quantity_change = -1 * $stock_line->sell_line_quantity;
+                $stock += $quantity_change;
+
+                $stock_in_second_unit -= $stock_line->sell_secondary_unit_quantity;
+                $stock_history_array[] = array_merge($temp_array, [
+                    'quantity_change' => $quantity_change,
+                    'stock' => $this->roundQuantity($stock),
+                ]);
+            } elseif ($stock_line->transaction_type == 'purchase') {
+                if ($stock_line->status != 'received') {
+                    continue;
+                }
+                $quantity_change = $stock_line->purchase_line_quantity;
+                $stock += $quantity_change;
+                $stock_in_second_unit += $stock_line->purchase_secondary_unit_quantity;
+                $stock_history_array[] = array_merge($temp_array, [
+                    'quantity_change' => $quantity_change,
+                    'stock' => $this->roundQuantity($stock),
+                ]);
+            } elseif ($stock_line->transaction_type == 'stock_adjustment') {
+                $quantity_change = -1 * $stock_line->stock_adjusted;
+                $stock += $quantity_change;
+                $stock_history_array[] = array_merge($temp_array, [
+                    'quantity_change' => $quantity_change,
+                    'stock' => $this->roundQuantity($stock),
+                ]);
+            } elseif ($stock_line->transaction_type == 'opening_stock') {
+                $quantity_change = $stock_line->purchase_line_quantity;
+                $stock += $quantity_change;
+                $stock_in_second_unit += $stock_line->purchase_secondary_unit_quantity;
+                $stock_history_array[] = array_merge($temp_array, [
+                    'quantity_change' => $quantity_change,
+                    'stock' => $this->roundQuantity($stock),
+                ]);
+            } elseif ($stock_line->transaction_type == 'sell_transfer') {
+                if ($stock_line->status != 'final') {
+                    continue;
+                }
+                $quantity_change = -1 * $stock_line->sell_line_quantity;
+                $stock += $quantity_change;
+                $stock_history_array[] = array_merge($temp_array, [
+                    'quantity_change' => $quantity_change,
+                    'stock' => $this->roundQuantity($stock),
+                ]);
+            } elseif ($stock_line->transaction_type == 'purchase_transfer') {
+                if ($stock_line->status != 'received') {
+                    continue;
+                }
+
+                $quantity_change = $stock_line->purchase_line_quantity;
+                $stock += $quantity_change;
+                $stock_history_array[] = array_merge($temp_array, [
+                    'quantity_change' => $quantity_change,
+                    'stock' => $this->roundQuantity($stock),
+                ]);
+            }  elseif ($stock_line->transaction_type == 'purchase_return') {
+                $quantity_change = -1 * ($stock_line->combined_purchase_return + $stock_line->purchase_return);
+                $stock += $quantity_change;
+                $stock_history_array[] = array_merge($temp_array, [
+                    'quantity_change' => $quantity_change,
+                    'stock' => $this->roundQuantity($stock),
+                  
+                ]);
+            } elseif ($stock_line->transaction_type == 'sell_return') {
+                $quantity_change = $stock_line->sell_return;
+                $stock += $quantity_change;
+                $stock_history_array[] = array_merge($temp_array, [
+                    'quantity_change' => $quantity_change,
+                    'stock' => $this->roundQuantity($stock),
+                ]);
+            }
+        }
+
+        // Ambil detail stok dan riwayat stok menggunakan helper
+        // $stock_history = $this->productUtil->getVariationStockHistory(1, $product->product_id, 2);
+            $stock_history = array_reverse($stock_history_array);
+        // Cek jika ada ketidaksesuaian antara stok saat ini dan riwayat stok
+        if (
+            isset($stock_history[0]) 
+        ) {
+            // Perbarui qty_available pada tabel VariationLocationDetails
+            VariationLocationDetails::where('variation_id', $product->product_id)
+                ->where('location_id', 2)
+                ->update(['qty_available' => $stock_history[0]['stock']]);
+
+        }
+    }
+}
+
+    
     public function index()
     {
         if (! auth()->user()->can('product.opening_stock')) {
@@ -208,6 +364,221 @@ class ImportOpeningStockController extends Controller
         return redirect('import-opening-stock')->with('status', $output);
     }
 
+
+// HAPUS MASSAL
+
+
+
+    public function importDeleteProductIndex()
+    {
+
+        $zip_loaded = extension_loaded('zip') ? true : false;
+
+        $date_formats = Business::date_formats();
+        $date_format = session('business.date_format');
+        $date_format = isset($date_formats[$date_format]) ? $date_formats[$date_format] : $date_format;
+
+        //Check if zip extension it loaded or not.
+        if ($zip_loaded === false) {
+            $notification = [
+                'success' => 0,
+                'msg' => 'Please install/enable PHP Zip archive for import',
+            ];
+
+            return view('import_opening_stock.importdelete')
+                ->with(compact('notification', 'date_format'));
+        } else {
+            return view('import_opening_stock.importdelete')
+                ->with(compact('date_format'));
+        }
+    }
+
+    // Import Delete Produk 
+    public function importDeleteProduct(Request $request)
+    {
+        try {
+            $notAllowed = $this->productUtil->notAllowedInDemo();
+            if (! empty($notAllowed)) {
+                return $notAllowed;
+            }
+
+            //Set maximum php execution time
+            ini_set('max_execution_time', 0);
+            ini_set('memory_limit', -1);
+
+            if ($request->hasFile('products_csv')) {
+                $file = $request->file('products_csv');
+
+                $parsed_array = Excel::toArray([], $file);
+                //Remove header row
+                $imported_data = array_splice($parsed_array[0], 1);
+
+                $business_id = $request->session()->get('user.business_id');
+                $user_id = $request->session()->get('user.id');
+
+                $formated_data = [];
+
+                $is_valid = true;
+                $error_msg = '';
+
+                DB::beginTransaction();
+                foreach ($imported_data as $key => $value) {
+                    $row_no = $key + 1;
+
+                    //Check for product SKU, get product id, variation id.
+                    if (! empty($value[0])) {
+                        $sku = $value[0];
+                        $product_info = Variation::where('sub_sku', $sku)
+                            ->join('products AS P', 'variations.product_id', '=', 'P.id')
+                            ->leftjoin('tax_rates AS TR', 'P.tax', 'TR.id')
+                            ->where('P.business_id', $business_id)
+                            ->select([
+                                'P.id',
+                                'variations.id as variation_id',
+                                'P.enable_stock',
+                                'TR.amount as tax_percent',
+                                'TR.id as tax_id',
+                            ])
+                            ->first();
+                        if (empty($product_info)) {
+                            $is_valid = false;
+                            $error_msg = "Product with sku $sku not found in row no. $row_no";
+                            break;
+                        }
+                    } else {
+                        $is_valid = false;
+                        $error_msg = "PRODUCT SKU is required in row no. $row_no";
+                        break;
+                    }
+
+
+
+                    $error_msg = '';
+
+                    //Check if any purchase or transfer exists
+                    $count = PurchaseLine::join(
+                        'transactions as T',
+                        'purchase_lines.transaction_id',
+                        '=',
+                        'T.id'
+                    )
+                        ->whereIn('T.type', ['purchase'])
+                        ->where('T.business_id', $business_id)
+                        ->where('purchase_lines.product_id', $product_info->id)
+                        ->count();
+                    if ($count > 0) {
+                        $is_valid = false;
+                        $error_msg = "PRODUCT SKU ada pembelian in row no. $row_no";
+                        break;
+                    } else {
+                        //Check if any opening stock sold
+                        $count = PurchaseLine::join(
+                            'transactions as T',
+                            'purchase_lines.transaction_id',
+                            '=',
+                            'T.id'
+                        )
+                            ->where('T.type', 'opening_stock')
+                            ->where('T.business_id', $business_id)
+                            ->where('purchase_lines.product_id', $product_info->id)
+                            ->where('purchase_lines.quantity_sold', '>', 0)
+                            ->count();
+                        if ($count > 0) {
+                            $is_valid = false;
+                            $error_msg = "PRODUCT SKU ada opening stok in row no. $row_no";
+                            break;
+                        } else {
+                            //Check if any stock is adjusted
+                            $count = PurchaseLine::join(
+                                'transactions as T',
+                                'purchase_lines.transaction_id',
+                                '=',
+                                'T.id'
+                            )
+                                ->where('T.business_id', $business_id)
+                                ->where('purchase_lines.product_id', $product_info->id)
+                                ->where('purchase_lines.quantity_adjusted', '>', 0)
+                                ->count();
+                            if ($count > 0) {
+                                $is_valid = false;
+                                $error_msg = "PRODUCT SKU ada ADJUSTED in row no. $row_no";
+                                break;
+                            } else {
+                                $count = TransactionSellLine::join(
+                                    'transactions as T',
+                                    'transaction_sell_lines.transaction_id',
+                                    '=',
+                                    'T.id'
+                                )
+                                    ->whereIn('T.type', ['sell'])
+                                    ->where('T.business_id', $business_id)
+                                    ->where('transaction_sell_lines.product_id', $product_info->id)
+                                    ->count();
+                                if ($count > 0) {
+                                    $is_valid = false;
+                                    $error_msg = "PRODUCT SKU ada PENJUALAN in row no. $row_no";
+                                    break;
+                                }
+                            }
+                        }
+                    }
+
+                    $product = Product::where('id', $product_info->id)
+                        ->where('business_id', $business_id)
+                        ->with('variations')
+                        ->first();
+
+                    if ($is_valid) {
+                        if (! empty($product)) {
+                            DB::beginTransaction();
+                            //Delete variation location details
+                            VariationLocationDetails::where('product_id', $product_info->id)
+                                ->delete();
+                            $product->delete();
+                            event(new ProductsCreatedOrModified($product, 'deleted'));
+                            DB::commit();
+                        }
+
+                        $output = [
+                            'success' => true,
+                            'msg' => __('lang_v1.product_delete_success'),
+                        ];
+                    } else {
+                        $output = [
+                            'success' => false,
+                            'msg' => $error_msg,
+                        ];
+                    }
+                }
+            }
+
+            if (! $is_valid) {
+                throw new \Exception($error_msg);
+            }
+
+            $output = [
+                'success' => 1,
+                'msg' => __('product.file_imported_successfully'),
+            ];
+
+            DB::commit();
+        } catch (\Exception $e) {
+            DB::rollBack();
+            \Log::emergency('File:' . $e->getFile() . 'Line:' . $e->getLine() . 'Message:' . $e->getMessage());
+
+            $output = [
+                'success' => 0,
+                'msg' => 'Message:' . $e->getMessage(),
+            ];
+
+            return redirect('import-opening-stock/import-delete-products')->with('notification', $output);
+        }
+
+        // return redirect('import-opening-stock/import-delete-products')->with('status', $output);
+
+        return redirect('import-opening-stock/import-delete-products')->with('notification', $output);
+    }
+    
     /**
      * Adds opening stock of a single product
      *

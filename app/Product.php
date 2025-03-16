@@ -61,6 +61,15 @@ class Product extends Model
         return $this->hasMany(\App\ProductVariation::class);
     }
 
+
+    /**
+     * Get the brand associated with the Contact.
+     */
+    public function contact()
+    {
+        return $this->belongsTo(\App\Contact::class);
+    }
+    
     /**
      * Get the brand associated with the product.
      */
