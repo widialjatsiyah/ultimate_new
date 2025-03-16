@@ -212,6 +212,7 @@ $(document).ready(function() {
                             $(this).autocomplete('close');
                         }
                     } else if (ui.content.length == 0) {
+                        console.log('No products found');
                         toastr.error(LANG.no_products_found);
                         $('input#search_product').select();
                     }
@@ -245,7 +246,7 @@ $(document).ready(function() {
                         var purchase_line_id = ui.item.purchase_line_id && searched_term == ui.item.lot_number ? ui.item.purchase_line_id : null;
                         pos_product_row(ui.item.variation_id, purchase_line_id);
                     } else {
-                        alert(LANG.out_of_stock);
+                        alert(LANG.out_of_stock+' Atau Harga Group Belum diatur');
                     }
                 },
             })
@@ -264,8 +265,7 @@ $(document).ready(function() {
                 $('input#status').val()=='draft')) {
                     var is_draft=true;
                 }
-
-            if (item.enable_stock == 1 && item.qty_available <= 0 && !is_overselling_allowed && !for_so && !is_draft) {
+            if (item.enable_stock == 1 && item.qty_available <= 0 && !is_overselling_allowed && !for_so && !is_draft && item.variation_group_price) {
                 var string = '<li class="ui-state-disabled">' + item.name;
                 if (item.type == 'variable') {
                     string += '-' + item.variation;
@@ -273,6 +273,8 @@ $(document).ready(function() {
                 var selling_price = item.selling_price;
                 if (item.variation_group_price) {
                     selling_price = item.variation_group_price;
+                }else{
+                    string += ' <br><b>Harga Group Belum di set</b>';
                 }
                 string +=
                     ' (' +
@@ -291,6 +293,8 @@ $(document).ready(function() {
                 var selling_price = item.selling_price;
                 if (item.variation_group_price) {
                     selling_price = item.variation_group_price;
+                }else{
+                    string += ' <b>Harga Group Belum di set</b>';
                 }
 
                 string += ' (' + item.sub_sku + ')' + '<br> Price: ' + selling_price;
@@ -1672,7 +1676,7 @@ function pos_product_row(variation_id = null, purchase_line_id = null, weighing_
                     //scroll bottom of items list
                     $(".pos_product_div").animate({ scrollTop: $('.pos_product_div').prop("scrollHeight")}, 1000);
                 } else {
-                    toastr.error(result.msg);
+                    toastr.error(result.msg+' Atau Harga Group Belum Diatur');
                     $('input#search_product')
                         .focus()
                         .select();
