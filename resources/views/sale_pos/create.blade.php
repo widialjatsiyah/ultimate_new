@@ -45,6 +45,8 @@
 				@if(empty($pos_settings['hide_product_suggestion']) && !isMobile())
 				<div class="col-md-4 no-padding">
 					@include('sale_pos.partials.pos_sidebar')
+					
+					@include('sale_pos.partials.pos_form_actions')
 				</div>
 				@else
 				<div class="col-md-4 no-padding ">
@@ -54,7 +56,10 @@
 			<!-- </div>
 		</div> -->
 	</div>
-	<!-- @include('sale_pos.partials.pos_form_actions') -->
+		@if(empty($pos_settings['hide_product_suggestion']) && !isMobile())
+			
+	 @include('sale_pos.partials.pos_form_actions') 
+				@endif
 	{!! Form::close() !!}
 </section>
 
@@ -98,7 +103,7 @@
     @endif
 @stop
 @section('javascript')
-	<script src="{{ asset('js/pos.js?v=' . $asset_v+2) }}"></script>
+	<script src="{{ asset('js/pos.js?v=' . $asset_v+12) }}"></script>
 	<script src="{{ asset('js/printer.js?v=' . $asset_v) }}"></script>
 	<script src="{{ asset('js/product.js?v=' . $asset_v) }}"></script>
 	<script src="{{ asset('js/opening_stock.js?v=' . $asset_v) }}"></script>

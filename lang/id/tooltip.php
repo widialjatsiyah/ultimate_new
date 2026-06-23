@@ -29,7 +29,7 @@ return [
 
     'no_of_products_for_trending_products' => 'Jumlah produk paling terlaris akan dibandingkan dalam bagan di bawah ini.',
 
-    'top_trending_products' => "Produk terlaris dari toko Anda. <br/><small class='text-muted'>Terapkan filter untuk mengetahui produk terlaris dalam Kategori, Merek, Lokasi Bisnis dll.</small>",
+    'top_trending_products' => "Produk terlaris dari toko Anda. <br/><small class='text-muted'>Terapkan filter untuk mengetahui produk terlaris dalam Kategori, Merek, lokasi Gudang dll.</small>",
 
     'sku' => "ID produk unik atau Penyimpanan stok satuan <br><br>Biarkan kosong untuk membuat sku secara otomatis.<br><small class='text-muted'>Anda dapat memodifikasi awalan sku dalam pengaturan Bisnis.</small>",
 
@@ -46,9 +46,9 @@ return [
 
     'order_status' => 'Produk dalam pembelian ini hanya akan tersedia untuk dijual jika <b> Status Pemesanan </b> adalah <b> Item Diterima</b>.',
 
-    'purchase_location' => 'Lokasi bisnis dimana tempat produk yang dibeli akan tersedia untuk dijual.',
+    'purchase_location' => 'lokasi Gudang dimana tempat produk yang dibeli akan tersedia untuk dijual.',
 
-    'sale_location' => 'Lokasi bisnis dari tempat Anda ingin menjual',
+    'sale_location' => 'lokasi Gudang dari tempat Anda ingin menjual',
 
     'sale_discount' => "Tetapkan 'Diskon Penjualan Default' untuk semua penjualan di Pengaturan Bisnis. Klik ikon edit di bawah untuk menambah/memperbarui diskon.",
 
@@ -60,9 +60,9 @@ return [
 
     'business_tax' => 'Nomor pajak terdaftar untuk bisnis Anda.',
 
-    'invoice_scheme' => "Skema Faktur juga format penomoran faktur. Pilih skema yang akan digunakan untuk lokasi bisnis ini<br><small class='text-muted'><i>Anda dapat menambahkan Skema Faktur baru </b> di Pengaturan Faktur</i></small>",
+    'invoice_scheme' => "Skema Faktur juga format penomoran faktur. Pilih skema yang akan digunakan untuk lokasi Gudang ini<br><small class='text-muted'><i>Anda dapat menambahkan Skema Faktur baru </b> di Pengaturan Faktur</i></small>",
 
-    'invoice_layout' => "Tata Letak Faktur yang akan digunakan untuk lokasi bisnis ini<br><small class='text-muted'>(<i>Anda dapat menambahkan <b> Tata Letak Faktur </b> baru di <b> Pengaturan Faktur<b></i>)</small>",
+    'invoice_layout' => "Tata Letak Faktur yang akan digunakan untuk lokasi Gudang ini<br><small class='text-muted'>(<i>Anda dapat menambahkan <b> Tata Letak Faktur </b> baru di <b> Pengaturan Faktur<b></i>)</small>",
 
     'invoice_scheme_name' => 'Berikan nama singkat bermakna untuk Skema Faktur.',
 
@@ -82,7 +82,7 @@ return [
 
     'expense_for' => 'Pilih pengguna yang terkait dengan pengeluaran. <i>(Optional)</i><br/><small>Contoh: Gaji karyawan.</small>',
 
-    'all_location_permission' => 'Jika <b> Semua Lokasi </b> dipilih, peran ini akan memiliki izin untuk mengakses semua lokasi bisnis',
+    'all_location_permission' => 'Jika <b> Semua Lokasi </b> dipilih, peran ini akan memiliki izin untuk mengakses semua lokasi Gudang',
 
     'dashboard_permission' => 'Jika tidak dicentang, hanya pesan Selamat Datang yang akan ditampilkan di Beranda.',
 

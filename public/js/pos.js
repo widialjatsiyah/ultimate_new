@@ -223,6 +223,7 @@ $(document).ready(function() {
                     }
                 },
                 select: function(event, ui) {
+                    // console.log(ui.item);
                     var searched_term = $(this).val();
                     var is_overselling_allowed = false;
                     if($('input#is_overselling_allowed').length) {
@@ -239,12 +240,20 @@ $(document).ready(function() {
                         var is_draft=true;
                     }
 
-                    if (ui.item.enable_stock != 1 || ui.item.qty_available > 0 || is_overselling_allowed || for_so || is_draft) {
+                    if (ui.item.enable_stock != 1 || ui.item.qty_available > 0 || is_overselling_allowed || for_so || is_draft ) {
                         $(this).val(null);
 
                         //Pre select lot number only if the searched term is same as the lot number
                         var purchase_line_id = ui.item.purchase_line_id && searched_term == ui.item.lot_number ? ui.item.purchase_line_id : null;
-                        pos_product_row(ui.item.variation_id, purchase_line_id);
+                        if(ui.item.variation_group_price){
+                             pos_product_row(ui.item.variation_id, purchase_line_id);
+                            
+                        }else if(typeof ui.item.variation_group_price  === "undefined"){
+                             pos_product_row(ui.item.variation_id, purchase_line_id);
+                        }else{
+                             toastr.error("Harga Group Belum Diatur");
+                        }
+                       
                     } else {
                         alert(LANG.out_of_stock+' Atau Harga Group Belum diatur');
                     }
@@ -274,7 +283,7 @@ $(document).ready(function() {
                 if (item.variation_group_price) {
                     selling_price = item.variation_group_price;
                 }else{
-                    string += ' <br><b>Harga Group Belum di set</b>';
+                    string += ' <br><b>Harga Group Belum di Atur</b>';
                 }
                 string +=
                     ' (' +
@@ -291,10 +300,13 @@ $(document).ready(function() {
                 }
 
                 var selling_price = item.selling_price;
+                // console.log(item);
                 if (item.variation_group_price) {
                     selling_price = item.variation_group_price;
+                }else if(typeof item.variation_group_price === "undefined"){
+                    string += '';
                 }else{
-                    string += ' <b>Harga Group Belum di set</b>';
+                    string += ' <b>Harga Group Belum di Atur</b>';
                 }
 
                 string += ' (' + item.sub_sku + ')' + '<br> Price: ' + selling_price;
@@ -1353,12 +1365,12 @@ $(document).ready(function() {
             suffixKeyCodes: [13], // enter-key expected at the end of a scan
             reactToPaste: true, // Compatibility to built-in scanners in paste-mode (as opposed to keyboard-mode)
             onScan: function(sCode, iQty) {
-                console.log('Scanned: ' + iQty + 'x ' + sCode); 
+                // console.log('Scanned: ' + iQty + 'x ' + sCode); 
                 $('input#weighing_scale_barcode').val(sCode);
                 $('button#weighing_scale_submit').trigger('click');
             },
             onScanError: function(oDebug) {
-                console.log(oDebug); 
+                // console.log(oDebug); 
             },
             minLength: 2
             // onKeyDetect: function(iKeyCode){ // output all potentially relevant key events - great for debugging!
@@ -2156,11 +2168,13 @@ function pos_print(receipt) {
     }
 }
 
-function calculate_discounted_unit_price(row) {
+function calculate_discounted_unit_price_old(row) {
     var this_unit_price = __read_number(row.find('input.pos_unit_price'));
     var row_discounted_unit_price = this_unit_price;
     var row_discount_type = row.find('select.row_discount_type').val();
     var row_discount_amount = __read_number(row.find('input.row_discount_amount'));
+    // console.log(row_discount_type);
+    console.log(row_discount_amount);   
     if (row_discount_amount) {
         if (row_discount_type == 'fixed') {
             row_discounted_unit_price = this_unit_price - row_discount_amount;
@@ -2172,7 +2186,77 @@ function calculate_discounted_unit_price(row) {
     return row_discounted_unit_price;
 }
 
-function get_unit_price_from_discounted_unit_price(row, discounted_unit_price) {
+function calculate_discounted_unit_price(row) {
+    var this_unit_price = __read_number(
+        row.find('input.pos_unit_price')
+    );
+
+    var row_discounted_unit_price = this_unit_price;
+    var row_discount_type = row.find('select.row_discount_type').val();
+
+    var discount_input = row.find('input.row_discount_amount').val();
+
+    if (discount_input) {
+        if (row_discount_type == 'fixed') {
+
+            let total_discount = discount_input
+                .split('+')
+                .reduce((sum, item) => {
+                    return sum + (parseFloat(item) || 0);
+                }, 0);
+
+            row_discounted_unit_price =
+                this_unit_price - total_discount;
+
+        } else {
+
+            row_discounted_unit_price =
+                applyTieredDiscount(this_unit_price, discount_input);
+
+        }
+    }
+
+    return row_discounted_unit_price;
+}
+
+function get_unit_price_from_discounted_unit_price(
+    row,
+    discounted_unit_price
+) {
+    var this_unit_price = discounted_unit_price;
+
+    var row_discount_type = row.find('select.row_discount_type').val();
+
+    var discount_input = row.find('input.row_discount_amount').val();
+
+    if (discount_input) {
+
+        if (row_discount_type == 'fixed') {
+
+            let total_discount = discount_input
+                .split('+')
+                .reduce((sum, item) => {
+                    return sum + (parseFloat(item) || 0);
+                }, 0);
+
+            this_unit_price =
+                discounted_unit_price + total_discount;
+
+        } else {
+
+            this_unit_price =
+                reverseTieredDiscount(
+                    discounted_unit_price,
+                    discount_input
+                );
+
+        }
+    }
+
+    return this_unit_price;
+}
+
+function get_unit_price_from_discounted_unit_price_old(row, discounted_unit_price) {
     var this_unit_price = discounted_unit_price;
     var row_discount_type = row.find('select.row_discount_type').val();
     var row_discount_amount = __read_number(row.find('input.row_discount_amount'));

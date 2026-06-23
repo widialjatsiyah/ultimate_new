@@ -62,7 +62,7 @@
                             <input type="{{$cf_type}}" name="{{$db_field_name}}" id="{{$db_field_name}}" 
                             value="{{$product->$db_field_name}}" class="form-control" placeholder="{{$cf}}">
                         @elseif($cf_type == 'dropdown')
-                            {!! Form::select($db_field_name, $dropdown, $product->$db_field_name, ['placeholder' => $cf, 'class' => 'form-control select2']); !!}
+                            {!! Form::select($db_field_name, $dropdown, $product->$db_field_name, ['placeholder' => 'Silahkan Pilih', 'class' => 'form-control select2']); !!}
                         @endif
                     </div>
                 </div>

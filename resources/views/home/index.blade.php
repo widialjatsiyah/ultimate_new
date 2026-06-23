@@ -6,6 +6,11 @@
 <!-- Content Header (Page header) -->
 <section class="content-header content-header-custom">
 <div class="row">
+        <?php if(session('business.id') == 4){ ?>
+        <div class="col-sm-12">
+            <div class="alert alert-danger" role="alert">Masa Percobaan anda selama 3 bulan akan berakhir pada tanggal 31 Juli 2025. </div>
+        </div>
+        <?php } ?>
         <div class="col-md-5 col-xs-12">
                 <h2 class="color-white">Hallo, {{ Session::get('user.first_name')}}
                 </h2>
@@ -375,6 +380,13 @@
     @endif
     <script type="text/javascript">
         $(document).ready( function(){
+        <?php if(session('business.id') == 99){ ?>
+         swal("Masa Percobaan Telah Habis","Masa Percobaan anda selama 3 bulan telah habis Penghapusan Automatis dalam 3 Hari",{
+                // buttons: false,
+                icon: "error",
+                // closeOnClickOutside: false,
+                });
+        <?php } ?>
         sales_order_table = $('#sales_order_table').DataTable({
           processing: true,
           serverSide: true,

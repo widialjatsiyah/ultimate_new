@@ -3307,6 +3307,7 @@ class TransactionUtil extends Util
                     'purchase_transfer',
                     'opening_stock',
                     'production_purchase',
+                    
                 ])
                 ->where('transactions.status', 'received')
                 ->whereRaw("( $qty_sum_query ) < PL.quantity")
@@ -3356,7 +3357,7 @@ class TransactionUtil extends Util
             $qty_selling = $line->quantity;
             foreach ($rows as $k => $row) {
                 $qty_allocated = 0;
-
+                $qty_ada = $row->quantity_available;
                 //Check if qty_available is more or equal
                 if ($qty_selling <= $row->quantity_available) {
                     $qty_allocated = $qty_selling;
@@ -3423,12 +3424,12 @@ class TransactionUtil extends Util
                 //If overselling not allowed through exception else create mapping with blank purchase_line_id
                 if (! $allow_overselling) {
                     $variation = Variation::find($line->variation_id);
-                    $mismatch_name = $product->name;
+                    $mismatch_name = $product->name.'['.$product->id.']';
                     if (! empty($variation->sub_sku)) {
                         $mismatch_name .= ' ' . 'SKU: ' . $variation->sub_sku;
                     }
                     if (! empty($qty_selling)) {
-                        $mismatch_name .= ' ' . 'Quantity: ' . abs($qty_selling);
+                        $mismatch_name .= ' ' . 'Quantity: ' . abs($qty_selling).'/ '. $line->quantity.'/ '. $qty_ada.'/ '.$rows;
                     }
 
                     if ($mapping_type == 'purchase') {
@@ -3915,6 +3916,19 @@ class TransactionUtil extends Util
         if (! empty($filters['user_id'])) {
             $query->where('purchase.created_by', $filters['user_id']);
         }
+        
+        if (isset($filters['product_custom_field1'])) {
+            if ($filters['product_custom_field1'] == 1) {
+                $query->where(function($q) {
+                    $q->where('p.product_custom_field1', '!=', 0)
+                      ->orWhereNull('p.product_custom_field1') // Memasukkan NULL
+                      ->orWhere('p.product_custom_field1', ''); // Memasukkan string kosong ''
+                });
+            } else {
+                $query->where('p.product_custom_field1', 0);
+            }
+        }
+
 
         //If opening
         if ($is_opening) {
@@ -5031,6 +5045,7 @@ class TransactionUtil extends Util
                 '=',
                 'PR.return_parent_id'
             )
+            ->leftJoin('purchase_lines as pl', 'transactions.id', '=', 'pl.transaction_id')
             ->leftJoin('users as u', 'transactions.created_by', '=', 'u.id')
             ->where('transactions.business_id', $business_id)
             ->where('transactions.type', 'purchase')
@@ -5048,11 +5063,16 @@ class TransactionUtil extends Util
                 'transactions.pay_term_number',
                 'transactions.pay_term_type',
                 'PR.id as return_transaction_id',
-                DB::raw('SUM(TP.amount) as amount_paid'),
+                // DB::raw('SUM(TP.amount) as amount_paid'),
+                 DB::raw('(SELECT SUM(tp2.amount) 
+                      FROM transaction_payments AS tp2 
+                      WHERE tp2.transaction_id = transactions.id) as amount_paid'),
+                      
                 DB::raw('(SELECT SUM(TP2.amount) FROM transaction_payments AS TP2 WHERE
                         TP2.transaction_id=PR.id ) as return_paid'),
                 DB::raw('COUNT(PR.id) as return_exists'),
                 DB::raw('COALESCE(PR.final_total, 0) as amount_return'),
+                DB::raw("sum(pl.quantity) as total_quantity"),
                 DB::raw("CONCAT(COALESCE(u.surname, ''),' ',COALESCE(u.first_name, ''),' ',COALESCE(u.last_name,'')) as added_by")
             )
             ->groupBy('transactions.id');
@@ -6488,7 +6508,7 @@ class TransactionUtil extends Util
      *
      * @return array
      */
-    public function registerReport($business_id, $permitted_locations, $start_date = null, $end_date = null)
+    public function registerReport($business_id, $permitted_locations, $start_date = null, $end_date = null, $business_location_id = null)
     {
         $registers = CashRegister::leftjoin(
             'cash_register_transactions as ct',
@@ -6531,8 +6551,10 @@ class TransactionUtil extends Util
             )->groupBy('cash_registers.id');
 
         if (!empty($permitted_locations)) {
-            if ($permitted_locations != 'all') {
+            if ($permitted_locations != 'all' && is_null($business_location_id)) {
                 $registers->whereIn('cash_registers.location_id', $permitted_locations);
+            }else if(!is_null($business_location_id)){
+                 $registers->where('cash_registers.location_id', $business_location_id);
             }
         }
 

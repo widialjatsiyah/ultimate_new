@@ -352,7 +352,7 @@ class ReportController extends Controller
         }
         if ($request->ajax()) {
             $filters = request()->only(['location_id', 'category_id', 'sub_category_id', 'brand_id', 'unit_id', 'tax_id', 'type',
-                'only_mfg_products', 'active_state',  'not_for_selling', 'repair_model_id', 'product_id', 'active_state', ]);
+                'only_mfg_products', 'active_state',  'not_for_selling', 'repair_model_id', 'product_id', 'active_state','product_custom_field1' ]);
 
             $filters['not_for_selling'] = isset($filters['not_for_selling']) && $filters['not_for_selling'] == 'true' ? 1 : 0;
 
@@ -997,10 +997,11 @@ class ReportController extends Controller
 
         $start_date = request()->input('start_date');
         $end_date = request()->input('end_date');
+        $business_location_id = request()->input('business_location_id');
 
         $permitted_locations = auth()->user()->permitted_locations();
 
-            $registers = $this->transactionUtil->registerReport($business_id, $permitted_locations, $start_date, $end_date);
+            $registers = $this->transactionUtil->registerReport($business_id, $permitted_locations, $start_date, $end_date, $business_location_id);
 
             return Datatables::of($registers)
                 // ->editColumn('total_card_payment', function ($row) {
@@ -1078,10 +1079,11 @@ class ReportController extends Controller
         }
 
         $users = User::forDropdown($business_id, false);
+        $business_locations = BusinessLocation::forDropdown($business_id, false);
         $payment_types = $this->transactionUtil->payment_types(null, true, $business_id);
 
         return view('report.register_report')
-                    ->with(compact('users', 'payment_types'));
+                    ->with(compact('users', 'payment_types','business_locations'));
     }
 
     /**
@@ -3020,9 +3022,12 @@ class ReportController extends Controller
                 ->groupBy('sale.invoice_no');
         }
 
-        if ($by == 'date') {
-            $query->addSelect('sale.transaction_date')
-                ->groupBy(DB::raw('DATE(sale.transaction_date)'));
+      if ($by == 'date') {
+            $query->addSelect(
+                DB::raw('DATE(sale.transaction_date) as transaction_date')
+            )
+            ->groupBy(DB::raw('DATE(sale.transaction_date)'));
+            // ->orderBy('transaction_date', 'asc');
         }
 
         if ($by == 'day') {
@@ -3109,6 +3114,7 @@ class ReportController extends Controller
         return $datatable->rawColumns($raw_columns)
                   ->make(true);
     }
+ 
 
     /**
      * Shows items report from sell purchase mapping table
@@ -3479,7 +3485,7 @@ class ReportController extends Controller
         $business_id = request()->session()->get('user.business_id');
         $end_date = \Carbon::now()->format('Y-m-d');
         $location_id = request()->input('location_id');
-        $filters = request()->only(['category_id', 'sub_category_id', 'brand_id', 'unit_id']);
+        $filters = request()->only(['category_id', 'sub_category_id', 'brand_id', 'unit_id','product_custom_field1']);
 
         $permitted_locations = auth()->user()->permitted_locations();
         //Get Closing stock

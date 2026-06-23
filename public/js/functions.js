@@ -183,6 +183,31 @@ function __read_number(input_element, use_page_currency = false) {
     return __number_uf(input_element.val(), use_page_currency);
 }
 
+
+function applyTieredDiscount(price, discountString) {
+    let result = price;
+
+    discountString.split('+').forEach(function(discount) {
+        discount = parseFloat(discount.trim()) || 0;
+        result -= result * (discount / 100);
+    });
+
+    return result;
+}
+
+function reverseTieredDiscount(price, discountString) {
+    let result = price;
+
+    discountString
+        .split('+')
+        .reverse()
+        .forEach(function(discount) {
+            discount = parseFloat(discount.trim()) || 0;
+            result = result / (1 - (discount / 100));
+        });
+
+    return result;
+}
 //Write input by converting to formatted number
 function __write_number(
     input_element,

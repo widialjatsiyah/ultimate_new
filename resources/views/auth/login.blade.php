@@ -8,8 +8,8 @@
 <div style=" display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px;">
     <div class="card  p-5" style="min-width: 350px; box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19); ">
         <div class="card-body">
-        <div class="text-center" style="margin-bottom: -30px;">
-        <img src="{{asset('uploads/business_logos/1730917651_logo.jpg')}}" class="img-rounded" alt="Logo" width="150">
+        <div class="text-center" style="font-size: 24px; font-weight: bold; color: #dc3545; margin-bottom: 20px;">
+        CV Mutiara Berkah Abadi
         </div>
         <p class="form-header text-danger">@lang('lang_v1.login')</p>
         <form method="POST" action="{{ route('login') }}" id="login-form">

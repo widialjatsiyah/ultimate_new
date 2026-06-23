@@ -46,7 +46,7 @@ return [
     'edit_invoice_layout' => 'Edit tata letak faktur',
     'layout_updated_success' => 'Tata letak faktur berhasil diperbarui',
     'used_in_locations' => 'Digunakan di lokasi',
-    'show_business_name' => 'Tampilkan nama bisnis',
+    'show_business_name' => 'Tampilkan Nama Gudang',
     'show_location_name' => 'Tampilkan nama lokasi',
     'show_mobile_number' => 'Nomor handphone',
     'show_alternate_number' => 'Nomor alternatif',

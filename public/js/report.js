@@ -141,6 +141,7 @@ $(document).ready(function() {
                 d.sub_category_id = $('#sub_category_id').val();
                 d.brand_id = $('#brand').val();
                 d.unit_id = $('#unit').val();
+                d.product_custom_field1 = $("#konsinyasi").val();
 
                 d.only_mfg_products = $('#only_mfg_products').length && $('#only_mfg_products').is(':checked') ? 1 : 0;
             },
@@ -222,7 +223,7 @@ $(document).ready(function() {
         });
     }
 
-    $('#stock_report_filter_form #location_id, #stock_report_filter_form #category_id, #stock_report_filter_form #sub_category_id, #stock_report_filter_form #brand, #stock_report_filter_form #unit,#stock_report_filter_form #view_stock_filter'
+    $('#stock_report_filter_form #location_id, #stock_report_filter_form #category_id, #stock_report_filter_form #sub_category_id, #stock_report_filter_form #brand, #stock_report_filter_form #unit,#konsinyasi,#stock_report_filter_form #view_stock_filter'
     ).change(function() {
         stock_report_table.ajax.reload();
         stock_expiry_report_table.ajax.reload();
@@ -400,7 +401,7 @@ $(document).ready(function() {
         updateRegisterReport();
     });
 
-    $('#register_user_id, #register_status').change(function() {
+    $('#register_user_id, #register_status, #business_location_id').change(function() {
         updateRegisterReport();
     });
 
@@ -1592,7 +1593,8 @@ function updateRegisterReport() {
         user_id: $('#register_user_id').val(),
         status: $('#register_status').val(),
         start_date: start,
-        end_date: end
+        end_date: end,
+        business_location_id : $('#business_location_id').val()
     };
     var out = [];
 
@@ -1768,15 +1770,21 @@ function get_stock_value() {
         sub_category_id: $('#sub_category_id').val(),
         brand_id: $('#brand').val(),
         unit_id: $('#unit').val(),
+        product_custom_field1: $('#konsinyasi').val(),
     }
     $.ajax({
         url: '/reports/get-stock-value',
         data: data,
+        beforeSend : function (){
+          $('.location_id_filter').prop('disabled', true);
+        }, 
         success: function(data) {
             $('#closing_stock_by_pp').text(__currency_trans_from_en(data.closing_stock_by_pp));
             $('#closing_stock_by_sp').text(__currency_trans_from_en(data.closing_stock_by_sp));
             $('#potential_profit').text(__currency_trans_from_en(data.potential_profit));
             $('#profit_margin').text(__currency_trans_from_en(data.profit_margin, false));
+            
+          $('.location_id_filter').prop('disabled', false);
         },
     });
 }

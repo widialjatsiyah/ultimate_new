@@ -897,7 +897,7 @@ class PurchaseOrderController extends Controller
         ]);
 
         $mpdf->useSubstitutions = true;
-        $mpdf->SetWatermarkText($purchase->business->name, 0.1);
+        $mpdf->SetWatermarkText($purchase->business->name, 0.05);
         $mpdf->showWatermarkText = true;
         $mpdf->SetTitle('PO-'.$purchase->ref_no.'.pdf');
         $mpdf->WriteHTML($body);

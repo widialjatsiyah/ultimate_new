@@ -17,7 +17,7 @@
                 <div class="col-md-3">
                     <div class="form-group">
                         {!! Form::label('location_id',  __('purchase.business_location') . ':') !!}
-                        {!! Form::select('location_id', $business_locations, null, ['class' => 'form-control select2', 'style' => 'width:100%']); !!}
+                        {!! Form::select('location_id', $business_locations, null, ['class' => 'form-control select2 location_id_filter', 'style' => 'width:100%']); !!}
                     </div>
                 </div>
                 <div class="col-md-3">
@@ -42,6 +42,16 @@
                     <div class="form-group">
                         {!! Form::label('unit',__('product.unit') . ':') !!}
                         {!! Form::select('unit', $units, null, ['placeholder' => __('messages.all'), 'class' => 'form-control select2', 'style' => 'width:100%']); !!}
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        {!! Form::label('konsinyasi','Konsinyasi :') !!}
+                        <select name="konsinyasi" id="konsinyasi" class="form-control select2">
+                            <option value="">Semua</option>
+                            <option value="0">Ya</option>
+                            <option value="1">Tidak</option>
+                        </select>
                     </div>
                 </div>
                 @if($show_manufacturing_data)
@@ -96,5 +106,5 @@
 @endsection
 
 @section('javascript')
-    <script src="{{ asset('js/report.js?v=' . $asset_v) }}"></script>
+    <script src="{{ asset('js/report.js?v=' . $asset_v+1) }}"></script>
 @endsection

@@ -562,6 +562,7 @@ $(document).ready(function() {
             { data: 'name', name: 'contacts.name' },
             { data: 'status', name: 'status' },
             { data: 'payment_status', name: 'payment_status' },
+            // { data: 'quantity_total', name: 'quantity_total' },
             { data: 'final_total', name: 'final_total' },
             { data: 'payment_due', name: 'payment_due', orderable: false, searchable: false },
             { data: 'added_by', name: 'u.first_name' },
@@ -571,9 +572,14 @@ $(document).ready(function() {
         },
         "footerCallback": function ( row, data, start, end, display ) {
             var total_purchase = 0;
+            // var total_quantity = 0;
             var total_due = 0;
             var total_purchase_return_due = 0;
             for (var r in data){
+                
+                // total_quantity += $(data[r].total_quantity).data('orig-value') ? 
+                // parseFloat($(data[r].total_quantity).data('orig-value')) : 0;
+                
                 total_purchase += $(data[r].final_total).data('orig-value') ? 
                 parseFloat($(data[r].final_total).data('orig-value')) : 0;
                 var payment_due_obj = $('<div>' + data[r].payment_due + '</div>');

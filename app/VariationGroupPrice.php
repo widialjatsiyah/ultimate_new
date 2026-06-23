@@ -29,4 +29,9 @@ class VariationGroupPrice extends Model
 
         return $price;
     }
+    
+     public function unit()
+    {
+        return $this->belongsTo(\App\Unit::class, 'unit_id');
+    }
 }

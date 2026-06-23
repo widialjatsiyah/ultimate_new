@@ -424,9 +424,13 @@ class MobileController extends Controller
             ->groupBy('transactions.id');
 
         // Mengkloning query untuk setiap kondisi
-        $menunggu = (clone $query)->where('status', "ordered")->get();
-       $disetujui = (clone $query)->whereIn('status', ["accepted", "completed"])->get();
-        $ditolak = (clone $query)->where('status', "decline")->get();
+    //     $menunggu = (clone $query)->where('status', "ordered")->get();
+    //   $disetujui = (clone $query)->whereIn('status', ["accepted", "completed"])->get();
+    //     $ditolak = (clone $query)->where('status', "decline")->get();
+    $menunggu = (clone $query)->where('status', "ordered")->paginate(10, ['*'], 'menunggu');
+    $disetujui = (clone $query)->whereIn('status', ["accepted", "completed"])->paginate(10, ['*'], 'disetujui');
+    $ditolak = (clone $query)->where('status', "decline")->paginate(10, ['*'], 'ditolak');
+
         return view('home.mobile.pengajuan.pengajuanPembelian')->with(compact('menunggu', 'disetujui', 'ditolak'));
     }
 

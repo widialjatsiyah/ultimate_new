@@ -17,6 +17,7 @@ use App\Utils\ModuleUtil;
 use App\Utils\ProductUtil;
 use App\Utils\TransactionUtil;
 use App\Variation;
+use App\VariationGroupPrice;
 use Excel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -116,6 +117,7 @@ class PurchaseController extends Controller
                     }
                     if (auth()->user()->can('purchase.view')) {
                         $html .= '<li><a href="#" class="print-invoice" data-href="'.action([\App\Http\Controllers\PurchaseController::class, 'printInvoice'], [$row->id]).'"><i class="fas fa-print" aria-hidden="true"></i>'.__('messages.print').'</a></li>';
+                         $html .= '<li><a href="#" class="print-invoice" data-href="'.action([\App\Http\Controllers\PurchaseController::class, 'printInvoiceWithSellPrice'], [$row->id]).'"><i class="fas fa-file" aria-hidden="true"></i>Print & Sell Price</a></li>';
                     }
                     if (auth()->user()->can('purchase.update')) {
                         $html .= '<li><a href="'.action([\App\Http\Controllers\PurchaseController::class, 'edit'], [$row->id]).'"><i class="fas fa-edit"></i>'.__('messages.edit').'</a></li>';
@@ -176,6 +178,10 @@ class PurchaseController extends Controller
                     'final_total',
                     '<span class="final_total" data-orig-value="{{$final_total}}">@format_currency($final_total)</span>'
                 )
+                ->editColumn(
+                    'total_quantity',
+                    '<span class="total_quantity" data-orig-value"{{ $total_quantity }}"> @format_currency($total_quantity)</span>'
+                    )
                 ->editColumn('transaction_date', '{{@format_datetime($transaction_date)}}')
                 ->editColumn('name', '@if(!empty($supplier_business_name)) {{$supplier_business_name}}, <br> @endif {{$name}}')
                 ->editColumn(
@@ -210,7 +216,7 @@ class PurchaseController extends Controller
                             return '';
                         }
                     }, ])
-                ->rawColumns(['final_total', 'action', 'payment_due', 'payment_status', 'status', 'ref_no', 'name'])
+                ->rawColumns(['final_total', 'action', 'payment_due', 'payment_status', 'status', 'ref_no', 'name','total_quantity'])
                 ->make(true);
         }
 
@@ -1421,6 +1427,108 @@ $c_supplier = $request->input('contact_id');
                 'msg' => __('messages.something_went_wrong'),
             ];
         }
+
+        return $output;
+    }
+    
+    
+    public function printInvoiceWithSellPrice($id)
+    {
+        // try {
+            $business_id = request()->session()->get('user.business_id');
+            $taxes = TaxRate::where('business_id', $business_id)
+                                ->pluck('name', 'id');
+                                
+            // $purchase = Transaction::where('business_id', $business_id)
+            //                         ->where('id', $id)
+            //                         ->with(
+            //                             'contact',
+            //                             'purchase_lines',
+            //                             'purchase_lines.product',
+            //                             'purchase_lines.variations',
+            //                             'purchase_lines.variations.product_variation',
+            //                             'location',
+            //                             'payment_lines'
+            //                         )
+            //                         ->first();
+               $purchase = Transaction::where('business_id', $business_id)
+                ->where('id', $id)
+                ->with(
+                    'contact',
+                    'purchase_lines',
+                    'purchase_lines.product',
+                    'purchase_lines.product.unit',
+                    'purchase_lines.product.second_unit',
+                    'purchase_lines.variations',
+                    'purchase_lines.variations.product_variation',
+                    'purchase_lines.sub_unit',
+                    'location',
+                    'payment_lines',
+                    'tax'
+                )
+                ->firstOrFail();
+
+              $location_id = BusinessLocation::find($purchase->location_id);
+              // 1️ Ambil semua variation_id dari purchase_lines
+            $variationIds = $purchase->purchase_lines
+                ->pluck('variation_id')
+                ->filter()
+                ->unique()
+                ->values();
+            
+            // 2️ Ambil SEMUA sell price SEKALI + unit
+            $sellPrices = VariationGroupPrice::with('unit')
+                ->where('price_group_id', $location_id->selling_price_group_id)
+                ->whereIn('variation_id', $variationIds)
+                ->get()
+                ->groupBy('variation_id'); // 
+            
+
+            foreach ($purchase->purchase_lines as $key => $value) {
+                if (! empty($value->sub_unit_id)) {
+                    $formated_purchase_line = $this->productUtil->changePurchaseLineUnit($value, $business_id);
+                    $purchase->purchase_lines[$key] = $formated_purchase_line;
+                }
+               // inject sell price
+                if (!empty($value->variation_id)) {
+            
+                    $purchase->purchase_lines[$key]['sell_price'] =
+                        collect($sellPrices[$value->variation_id] ?? [])
+                            ->map(function ($row) {
+                                return [
+                                    'price'     => $row->price_inc_tax,
+                                    'unit_id'   => $row->unit_id,
+                                    'unit_text' => $row->unit->short_name ?? '-',
+                                ];
+                            })
+                            ->values();
+                }
+            }
+            $payment_methods = $this->productUtil->payment_types(null, false, $business_id);
+
+            //Purchase orders
+            $purchase_order_nos = '';
+            $purchase_order_dates = '';
+            if (! empty($purchase->purchase_order_ids)) {
+                $purchase_orders = Transaction::find($purchase->purchase_order_ids);
+
+                $purchase_order_nos = implode(', ', $purchase_orders->pluck('ref_no')->toArray());
+                $order_dates = [];
+                foreach ($purchase_orders as $purchase_order) {
+                    $order_dates[] = $this->transactionUtil->format_date($purchase_order->transaction_date, true);
+                }
+                $purchase_order_dates = implode(', ', $order_dates);
+            }
+
+            $output = ['success' => 1, 'receipt' => [], 'print_title' => $purchase->ref_no];
+            $output['receipt']['html_content'] = view('purchase.partials.show_details_with_sellprice', compact('taxes', 'purchase', 'payment_methods', 'purchase_order_nos', 'purchase_order_dates'))->render();
+        // } catch (\Exception $e) {
+        //     \Log::emergency('File:'.$e->getFile().'Line:'.$e->getLine().'Message:'.$e->getMessage());
+
+        //     $output = ['success' => 0,
+        //         'msg' => __('messages.something_went_wrong'),
+        //     ];
+        // }
 
         return $output;
     }

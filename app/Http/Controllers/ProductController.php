@@ -1290,7 +1290,7 @@ class ProductController extends Controller
             $not_for_selling = request()->get('not_for_selling', null);
             // $price_group_id = request()->input('price_group', '');
             $product_types = request()->get('product_types', []);
-            // dd($price_group_id);
+
             $search_fields = request()->get('search_fields', ['name', 'sku']);
             if (in_array('sku', $search_fields)) {
                 $search_fields[] = 'sub_sku';

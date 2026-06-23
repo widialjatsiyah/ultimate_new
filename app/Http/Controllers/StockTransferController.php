@@ -55,14 +55,14 @@ class StockTransferController extends Controller
         if (! auth()->user()->can('transfer_stock.view') && ! auth()->user()->can('transfer_stock.create')) {
             abort(403, 'Unauthorized action.');
         }
-         
+           $business_id = request()->session()->get('user.business_id');
         $statuses = $this->stockTransferStatuses();
         $permitted_locations = auth()->user()->permitted_locations();
     //    print_r($permitted_locations[0]);
     //     die();
         if (request()->ajax()) {
            
-            $business_id = request()->session()->get('user.business_id');
+            // $business_id = request()->session()->get('user.business_id');
             $edit_days = request()->session()->get('business.transaction_edit_days');
             if( $permitted_locations!='all'){
                 // die();
@@ -127,6 +127,31 @@ class StockTransferController extends Controller
                             'transactions.status'
                         );
             }
+            
+             if (! empty(request()->start_date) && ! empty(request()->end_date)) {
+                $start = request()->start_date;
+                $end = request()->end_date;
+                $stock_transfers->whereDate('transactions.transaction_date', '>=', $start)
+                            ->whereDate('transactions.transaction_date', '<=', $end);
+            }
+            
+            if(! empty(request()->tf_status)){
+                $tf_status = (request()->tf_status == 'completed')? 'final' : request()->tf_status;
+                // dd($tf_status);
+                $stock_transfers->where('transactions.status', $tf_status);
+            }
+            
+            
+            if(! empty(request()->location_id_from)){
+                $location_from = request()->location_id_from;
+                $stock_transfers->where('l1.id', $location_from);
+            }
+            
+            
+            if(! empty(request()->location_id_to)){
+                $location_to = request()->location_id_to;
+                $stock_transfers->where('l2.id', $location_to);
+            }
     
 
             return Datatables::of($stock_transfers)
@@ -176,8 +201,10 @@ class StockTransferController extends Controller
                     }, ])
                 ->make(true);
         }
-
-        return view('stock_transfer.index')->with(compact('statuses'));
+        
+        $business_locations = BusinessLocation::forDropdown($business_id);
+        // dd($statuses);
+        return view('stock_transfer.index')->with(compact('statuses','business_locations'));
     }
 
     /**

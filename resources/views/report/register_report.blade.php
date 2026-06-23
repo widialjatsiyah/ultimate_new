@@ -22,6 +22,13 @@
                 </div>
                 <div class="col-md-4">
                     <div class="form-group">
+                        {!! Form::label('business_location_id',  __('business.business_locations') . ':') !!}
+                       {!! Form::select('business_location_id', $business_locations, null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('business.business_locations')]); !!}
+                   
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
                         {!! Form::label('register_status',  __('sale.status') . ':') !!}
                         {!! Form::select('register_status', ['open' => __('cash_register.open'), 'close' => __('cash_register.close')], null, ['class' => 'form-control select2', 'style' => 'width:100%', 'placeholder' => __('report.all')]); !!}
                     </div>
@@ -100,5 +107,5 @@
 @endsection
 
 @section('javascript')
-    <script src="{{ asset('js/report.js?v=2' . $asset_v) }}"></script>
+    <script src="{{ asset('js/report.js?v=3' . $asset_v) }}"></script>
 @endsection

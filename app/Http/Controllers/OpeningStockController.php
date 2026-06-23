@@ -163,8 +163,14 @@ class OpeningStockController extends Controller
                 $tax_id = ! empty($product->product_tax->id) ? $product->product_tax->id : null;
 
                 //Get start date for financial year.
-                $transaction_date = request()->session()->get('financial_year.start');
-                $transaction_date = \Carbon::createFromFormat('Y-m-d', $transaction_date)->toDateTimeString();
+               $transaction_date = request()->session()->get('financial_year.start');
+                
+                if (! $transaction_date || ! \Carbon\Carbon::hasFormat($transaction_date, 'Y-m-d')) {
+                    // Fallback to today or handle error gracefully
+                    $transaction_date = now()->toDateTimeString();
+                } else {
+                    $transaction_date = \Carbon::createFromFormat('Y-m-d', $transaction_date)->toDateTimeString();
+                }
 
                 DB::beginTransaction();
 

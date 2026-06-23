@@ -46,7 +46,7 @@ return [
     'print_price' => 'Harga Produk',
     'show_price' => 'Tampilkan Harga',
     'preview' => 'Pratinjau',
-    'print_business_name' => 'Nama Bisnis',
+    'print_business_name' => 'Nama Gudang',
     'barcode_setting' => 'Pengaturan barcode',
     'paper_width' => 'Lebar kertas',
     'paper_height' => 'Tinggi kertas',

@@ -13,7 +13,7 @@ return [
 
     'supplier' => 'Pemasok',
     'ref_no' => 'Nomor Referensi',
-    'business_location' => 'Lokasi Bisnis',
+    'business_location' => 'lokasi Gudang',
     'purchases' => 'Pembelian',
     'add_payment' => 'Tambahkan pembayaran',
     'edit_payment' => 'Edit pembayaran',

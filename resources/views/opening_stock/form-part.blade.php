@@ -71,7 +71,8 @@
 	</td>
 	<td>
 		<div class="input-group">
-		  {!! Form::text('stocks[' . $key . '][' . $variation->id . '][' . $sub_key . '][quantity]', @format_quantity($qty) , ['class' => 'form-control input-sm input_number purchase_quantity input_quantity', 'required']); !!}
+		    
+		  {!! Form::text('stocks[' . $key . '][' . $variation->id . '][' . $sub_key . '][quantity]', @format_quantity($qty) , ['class' => 'form-control input-sm input_number purchase_quantity input_quantity', 'required' ]); !!}
 		  <span class="input-group-addon">
 		    {{ $product->unit->short_name }}
 		  </span>
@@ -181,3 +182,13 @@
 		@endforelse
 	</div>
 </div>
+
+<script>
+// $(document).on("input", ".input_number", function () {
+//     let val = parseFloat($(this).val());
+//     if (isNaN(val) || val < 0) {
+//         $(this).val(0);
+//         toastr.error('Input tidak boleh kurang dari 0');
+//     }
+// });
+</script>

@@ -34,7 +34,7 @@ return [
     'no' => 'Tidak',
     'all' => 'Semua',
     'settings' => 'Pengaturan',
-    'business_location_settings' => 'Pengaturan Lokasi Bisnis',
+    'business_location_settings' => 'Pengaturan lokasi Gudang',
     'print' => 'Cetak',
     'submit' => 'Kirim',
     'purchase_sell_mismatch_exception' => 'ERROR: NOT ALLOWED: Antara penjualan dan pembelian kuantitas tidak cocok. Product: :product',

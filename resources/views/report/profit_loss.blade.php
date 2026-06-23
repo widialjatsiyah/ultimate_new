@@ -316,6 +316,7 @@
                                 d.end_date = $('#profit_loss_date_filter')
                                     .data('daterangepicker')
                                     .endDate.format('YYYY-MM-DD');
+                                d.location_id = $('#profit_loss_location_filter').val();
                             }
                         },
                         columns: [
@@ -327,7 +328,7 @@
                         ],
                         fnDrawCallback: function(oSettings) {
                             var total_profit = sum_table_col($('#profit_by_date_table'), 'gross-profit');
-                            $('#profit_by_date_table .footer_total').text(total_profit);
+                            $('#profit_by_date_table .footer_total').text(__currency_trans_from_en(total_profit));
                             __currency_convert_recursively($('#profit_by_date_table'));
                         },
                     });

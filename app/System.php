@@ -3,6 +3,7 @@
 namespace App;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 
 class System extends Model
 {
@@ -51,6 +52,18 @@ class System extends Model
      * @param $keys array
      * @return array
      */
+    // public static function getProperties($keys, $pluck = false)
+    // {
+    //     if ($pluck == true) {
+    //         return System::whereIn('key', $keys)
+    //             ->pluck('value', 'key');
+    //     } else {
+    //         return System::whereIn('key', $keys)
+    //             ->get()
+    //             ->toArray();
+    //     }
+    // }
+    
     public static function getProperties($keys, $pluck = false)
     {
         if ($pluck == true) {

@@ -3,8 +3,8 @@
   <header class="main-header no-print">
     <a href="{{route('home')}}" class="logo">
       
-      <!-- <span >{{ Session::get('business.name') }} <i class="fa fa-circle text-success" id="online_indicator"></i></span>  -->
-      <img src="{{asset('images/logo-panjang.png')}}" alt="Logo" width="150px">
+       <span >{{ Session::get('business.name') }} <i class="fa fa-circle text-success" id="online_indicator"></i></span>  
+      {{-- <img src="{{asset('images/logo-panjang.png')}}" alt="Logo" width="150px"> --}}
        
     </a>
 

@@ -279,7 +279,7 @@ class AccountController extends Controller
      *
      * @return Response
      */
-    public function show($id)
+    public function show2($id)
     {
         if (! auth()->user()->can('account.access')) {
             abort(403, 'Unauthorized action.');
@@ -489,6 +489,323 @@ class AccountController extends Controller
         return view('account.show')
                 ->with(compact('account'));
     }
+    
+    public function show($id)
+{
+    if (!auth()->user()->can('account.access')) {
+        abort(403, 'Unauthorized action.');
+    }
+
+    $business_id = request()->session()->get('user.business_id');
+
+    if (request()->ajax()) {
+
+        $start_date = request()->input('start_date');
+        $end_date = request()->input('end_date');
+        $type = request()->input('type');
+
+        /**
+         * Balance sebelum tanggal start
+         */
+        $before_bal_query = AccountTransaction::join(
+            'accounts as A',
+            'account_transactions.account_id',
+            '=',
+            'A.id'
+        )
+        ->where('A.business_id', $business_id)
+        ->where('A.id', $id)
+        ->whereNull('account_transactions.deleted_at')
+        ->where('account_transactions.operation_date', '<', $start_date)
+        ->selectRaw("
+            COALESCE(
+                SUM(
+                    IF(
+                        account_transactions.type='credit',
+                        account_transactions.amount,
+                        -1 * account_transactions.amount
+                    )
+                ),0
+            ) as prev_bal
+        ");
+
+        if (!empty($type)) {
+            $before_bal_query->where('account_transactions.type', $type);
+        }
+
+        $bal_before_start_date = optional(
+            $before_bal_query->first()
+        )->prev_bal ?? 0;
+
+        /**
+         * Query utama
+         */
+        $accounts = AccountTransaction::query()
+            ->join('accounts as A', 'account_transactions.account_id', '=', 'A.id')
+            ->leftJoin('transaction_payments AS tp', 'account_transactions.transaction_payment_id', '=', 'tp.id')
+            ->leftJoin('contacts AS c', 'tp.payment_for', '=', 'c.id')
+            ->leftJoin('users AS u', 'account_transactions.created_by', '=', 'u.id')
+            ->leftJoin('transaction_payments as child_payments', 'tp.id', '=', 'child_payments.parent_id')
+            ->leftJoin('transactions as child_sells', 'child_sells.id', '=', 'child_payments.transaction_id')
+
+            ->with([
+                'transaction.contact',
+                'transaction.transaction_for',
+                'transfer_transaction.media',
+                'media'
+            ])
+
+            ->where('A.business_id', $business_id)
+            ->where('A.id', $id)
+
+            ->select([
+                'account_transactions.type',
+                'account_transactions.amount',
+                'account_transactions.operation_date',
+                'account_transactions.sub_type',
+                'account_transactions.transfer_transaction_id',
+                'account_transactions.transaction_id',
+                'account_transactions.id',
+                'account_transactions.note',
+                'A.id as account_id',
+
+                'tp.is_advance',
+                'tp.is_return',
+                'tp.payment_ref_no',
+                'tp.method',
+                'tp.transaction_no',
+                'tp.card_transaction_number',
+                'tp.card_number',
+                'tp.card_type',
+                'tp.card_holder_name',
+                'tp.card_month',
+                'tp.card_year',
+                'tp.card_security',
+                'tp.cheque_number',
+                'tp.bank_account_number',
+
+                DB::raw("
+                    CONCAT(
+                        COALESCE(u.surname, ''),
+                        ' ',
+                        COALESCE(u.first_name, ''),
+                        ' ',
+                        COALESCE(u.last_name, '')
+                    ) as added_by
+                "),
+
+                'c.name as payment_for_contact',
+                'c.type as payment_for_type',
+                'c.supplier_business_name as payment_for_business_name',
+
+                DB::raw('COALESCE(SUM(child_payments.amount),0) as total_recovered'),
+                DB::raw('GROUP_CONCAT(child_sells.invoice_no) as child_sells'),
+
+                /**
+                 * Running balance (PENGGANTI N+1 QUERY)
+                 */
+                DB::raw("
+                    (
+                        SELECT COALESCE(
+                            SUM(
+                                IF(
+                                    at2.type='credit',
+                                    at2.amount,
+                                    -1 * at2.amount
+                                )
+                            ),0
+                        )
+                        FROM account_transactions at2
+                        WHERE at2.account_id = account_transactions.account_id
+                        AND at2.deleted_at IS NULL
+                        AND at2.operation_date >= '{$start_date}'
+                        AND at2.operation_date <= account_transactions.operation_date
+                    ) as running_balance
+                ")
+            ])
+
+            ->groupBy('account_transactions.id')
+            ->orderBy('account_transactions.operation_date', 'asc')
+            ->orderBy('account_transactions.id', 'asc');
+
+        if (!empty($type)) {
+            $accounts->where('account_transactions.type', $type);
+        }
+
+        if (!empty($start_date) && !empty($end_date)) {
+            $accounts->whereDate('account_transactions.operation_date', '>=', $start_date)
+                ->whereDate('account_transactions.operation_date', '<=', $end_date);
+        }
+
+        $payment_types = $this->commonUtil->payment_types(null, true, $business_id);
+
+        return DataTables::of($accounts)
+
+            ->editColumn('method', function ($row) use ($payment_types) {
+                return !empty($row->method) && isset($payment_types[$row->method])
+                    ? $payment_types[$row->method]
+                    : '';
+            })
+
+            ->addColumn('payment_details', function ($row) {
+
+                $arr = [];
+
+                if (!empty($row->transaction_no)) {
+                    $arr[] = '<b>'.__('lang_v1.transaction_no').'</b>: '.$row->transaction_no;
+                }
+
+                if ($row->method == 'card') {
+
+                    if (!empty($row->card_transaction_number)) {
+                        $arr[] = '<b>'.__('lang_v1.card_transaction_no').'</b>: '.$row->card_transaction_number;
+                    }
+
+                    if (!empty($row->card_number)) {
+                        $arr[] = '<b>'.__('lang_v1.card_no').'</b>: '.$row->card_number;
+                    }
+
+                    if (!empty($row->card_type)) {
+                        $arr[] = '<b>'.__('lang_v1.card_type').'</b>: '.$row->card_type;
+                    }
+
+                    if (!empty($row->card_holder_name)) {
+                        $arr[] = '<b>'.__('lang_v1.card_holder_name').'</b>: '.$row->card_holder_name;
+                    }
+
+                    if (!empty($row->card_month)) {
+                        $arr[] = '<b>'.__('lang_v1.month').'</b>: '.$row->card_month;
+                    }
+
+                    if (!empty($row->card_year)) {
+                        $arr[] = '<b>'.__('lang_v1.year').'</b>: '.$row->card_year;
+                    }
+
+                    if (!empty($row->card_security)) {
+                        $arr[] = '<b>'.__('lang_v1.security_code').'</b>: '.$row->card_security;
+                    }
+                }
+
+                if (!empty($row->cheque_number)) {
+                    $arr[] = '<b>'.__('lang_v1.cheque_no').'</b>: '.$row->cheque_number;
+                }
+
+                if (!empty($row->bank_account_number)) {
+                    $arr[] = '<b>'.__('lang_v1.card_no').'</b>: '.$row->bank_account_number;
+                }
+
+                return implode(', ', $arr);
+            })
+
+            ->addColumn('debit', function ($row) {
+                return $row->type == 'debit'
+                    ? '<span class="debit" data-orig-value="'.$row->amount.'">'.$this->commonUtil->num_f($row->amount, true).'</span>'
+                    : '';
+            })
+
+            ->addColumn('credit', function ($row) {
+                return $row->type == 'credit'
+                    ? '<span class="credit" data-orig-value="'.$row->amount.'">'.$this->commonUtil->num_f($row->amount, true).'</span>'
+                    : '';
+            })
+
+            ->addColumn('balance', function ($row) use ($bal_before_start_date) {
+
+                $bal = $bal_before_start_date + $row->running_balance;
+
+                return '<span class="balance" data-orig-value="'.$bal.'">'.
+                    $this->commonUtil->num_f($bal, true).
+                    '</span>';
+            })
+
+            ->editColumn('operation_date', function ($row) {
+                return $this->commonUtil->format_date($row->operation_date, true);
+            })
+
+            ->editColumn('sub_type', function ($row) {
+                return $this->__getPaymentDetails($row);
+            })
+
+            ->editColumn('action', function ($row) {
+
+                $action = '';
+
+                if (auth()->user()->can('delete_account_transaction')) {
+                    if (in_array($row->sub_type, ['fund_transfer', 'deposit'])) {
+                        $action .= '<button type="button"
+                            class="btn btn-danger btn-xs delete_account_transaction"
+                            data-href="'.
+                            action([\App\Http\Controllers\AccountController::class,
+                            'destroyAccountTransaction'], [$row->id])
+                            .'">
+                            <i class="fa fa-trash"></i>
+                            '.__('messages.delete').'
+                        </button>';
+                    }
+                }
+
+                if (auth()->user()->can('edit_account_transaction')) {
+                    if (in_array($row->sub_type, ['fund_transfer', 'deposit', 'opening_balance'])) {
+                        $action .= ' <button type="button"
+                            class="btn btn-primary btn-xs btn-modal"
+                            data-container="#edit_account_transaction"
+                            data-href="'.
+                            action([\App\Http\Controllers\AccountController::class,
+                            'editAccountTransaction'], [$row->id])
+                            .'">
+                            <i class="fa fa-edit"></i>
+                            '.__('messages.edit').'
+                        </button>';
+                    }
+                }
+
+                $media = $row->media->first()
+                    ?? optional($row->transfer_transaction)->media->first();
+
+                if ($media) {
+                    $action .= '&nbsp;
+                        <a class="btn btn-success btn-xs"
+                        href="'.$media->display_url.'"
+                        download="'.$media->display_name.'">
+                        <i class="fa fa-download"></i>
+                        '.__('purchase.download_document').'
+                        </a>';
+                }
+
+                return $action;
+            })
+
+            ->filterColumn('added_by', function ($query, $keyword) {
+                $query->whereRaw("
+                    CONCAT(
+                        COALESCE(u.surname, ''),
+                        ' ',
+                        COALESCE(u.first_name, ''),
+                        ' ',
+                        COALESCE(u.last_name, '')
+                    ) LIKE ?
+                ", ["%{$keyword}%"]);
+            })
+
+            ->removeColumn('id')
+            ->removeColumn('is_closed')
+            ->rawColumns([
+                'credit',
+                'debit',
+                'balance',
+                'sub_type',
+                'action',
+                'payment_details'
+            ])
+            ->make(true);
+    }
+
+    $account = Account::where('business_id', $business_id)
+        ->with(['account_type', 'account_type.parent_account'])
+        ->findOrFail($id);
+
+    return view('account.show')->with(compact('account'));
+}
 
     /**
      * Show the form for editing the specified resource.

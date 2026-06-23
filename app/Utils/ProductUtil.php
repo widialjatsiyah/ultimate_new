@@ -1269,6 +1269,8 @@ class ProductUtil extends Util
                      $variation_data['purchase_price'] = $purchase_line->purchase_price;
      
                      $this->updateProductFromPurchase($variation_data);
+                     
+                     $this->updateSupplierProduct($c_supplier,$data['product_id']);
                     }
              }
  
@@ -1469,6 +1471,12 @@ class ProductUtil extends Util
         return $delete_purchase_lines;
     }
 
+    public function updateSupplierProduct($c_supplier,$product_id){
+        $product = Product::find($product_id);
+        $product->product_custom_field2 = $c_supplier;
+        $product->save();
+    }
+    
    public function updatePurchaseOrderLine($purchase_order_line_id, $new_qty, $old_qty = 0)
 {
     $diff = $new_qty - $old_qty;
@@ -1937,6 +1945,22 @@ class ProductUtil extends Util
         if (! empty($filters['type'])) {
             $query->where('p.type', $filters['type']);
         }
+        
+        
+
+      if (isset($filters['product_custom_field1'])) {
+            if ($filters['product_custom_field1'] == 1) {
+               $query->where(function($q) {
+                        $q->where('p.product_custom_field1', '!=', 0)
+                          ->orWhereNull('p.product_custom_field1') // Memasukkan NULL
+                          ->orWhere('p.product_custom_field1', ''); // Memasukkan string kosong ''
+                    });
+            } else {
+                $query->where('p.product_custom_field1', 0);
+            }
+        }
+
+        
 
         if (isset($filters['only_mfg_products']) && $filters['only_mfg_products'] == 1) {
             $query->join('mfg_recipes as mr', 'mr.variation_id', '=', 'variations.id');

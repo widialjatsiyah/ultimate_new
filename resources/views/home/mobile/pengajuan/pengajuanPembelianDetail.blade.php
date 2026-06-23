@@ -132,7 +132,7 @@
                                     <th>@lang('product.product_name')</th>
                                     <!-- <th>@lang('product.sku')</th> -->
                                     @if($purchase->type == 'purchase_order')
-                                    <th class="text-right">@lang( 'lang_v1.quantity_remaining' )</th>
+                                    <th class="text-right hide">@lang( 'lang_v1.quantity_remaining' )</th>
                                     @endif
                                     <th class="text-right">@if($purchase->type == 'purchase_order') @lang('lang_v1.order_quantity') @else @lang('purchase.purchase_quantity') @endif</th>
                                     <th class="no-print text-right">@lang('purchase.unit_cost_before_tax')</th>
@@ -153,6 +153,11 @@
                             <tr>
                                 <td>{{ $loop->iteration }}</td>
                                 <td>
+                                    <?php
+                                    $location_id =  $purchase->location_id;
+                                    $vld = $purchase_line->variations->variation_location_details->firstWhere('location_id', $location_id);
+                                   
+                                    ?>
                                     {{ $purchase_line->product->name }}
                                     @if( $purchase_line->product->type == 'variable')
                                     - {{ $purchase_line->variations->product_variation->name}}
@@ -164,9 +169,10 @@
                                     @else
                                     {{ $purchase_line->product->sku }}
                                     @endif
+                                    <b>Stock : <span class="display_currency" data-is_quantity="true" data-currency_symbol="false">{{ $vld->qty_available }}</span> {{$purchase_line->product->unit->short_name}} </b>
                                 </td>
                                 @if($purchase->type == 'purchase_order')
-                                <td>
+                                <td class="hide">
                                     <span class="display_currency" data-is_quantity="true" data-currency_symbol="false">{{ $purchase_line->quantity - $purchase_line->po_quantity_purchased }}</span>
 
                                     @if(!empty($purchase_line->sub_unit)) {{$purchase_line->sub_unit->short_name}} @else {{$purchase_line->product->unit->short_name}} @endif
